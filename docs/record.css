@@ -34,12 +34,15 @@ input[type=range]{opacity:0;cursor:pointer}.clock{font-variant-numeric:tabular-n
 .words button:hover:enabled{background:#e0d6ff}
 .words .active{box-shadow:0 0 0 2px #8764e1}
 .tools{padding:14px 0}.tools label{color:#39314e;font-weight:600}
-.processed{border-color:#b2ded3}
-.processed h3,.processed .summary{color:#116453}
-.processed .play,.processed .tag{background:#d9f4ec;color:#0b604e}
-.processed .track{background:#f0faf8}
-.processed .active{box-shadow:0 0 0 2px #12826d}
-.processed .tag:hover{background:#bdecdc}
+.card>.bar{align-items:flex-start}.card>.bar small{display:block;margin-top:2px}
+.words .done{background:#d9f4ec;color:#0b604e}
+.words .done s{color:#7d7891;font-weight:400;margin-right:7px}
+.words .done b{font-weight:650}
+.words .done:hover:enabled{background:#bdecdc}
+.words .done.active{box-shadow:0 0 0 2px #12826d}
+.switch{display:flex;flex:none;background:white;border:1px solid #d5cfe5;border-radius:10px;overflow:hidden}
+.switch button{border:0;border-radius:0;padding:7px 13px;font-size:13px;background:transparent;color:#625c74}
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover:enabled{background:#5936c8;color:white}
 .foot{margin-top:12px}.foot p{flex:1;min-width:210px}
 footer{margin-top:24px;border-top:1px solid #e1deec;padding-top:14px;font-size:13px}
 [hidden]{display:none!important}
@@ -54,11 +57,14 @@ footer{margin-top:24px;border-top:1px solid #e1deec;padding-top:14px;font-size:1
 #draft mark{background:#ffedac;color:#382645;padding:1px 4px;border-radius:5px}
 #meter{display:block;position:static;width:100%;height:56px}
 #review{scroll-margin-top:16px}
-.words{max-height:285px;overflow:auto;padding:3px}
+.words{max-height:420px;overflow:auto;padding:3px}
 #studio .record{margin:0}
-.prompt{margin-top:12px;background:#fbfaff;border-style:dashed;border-color:#cfc6ea}
-.prompt .bar{align-items:flex-start;flex-wrap:nowrap}.prompt small{display:block;margin-top:2px}
-.prompt p{font-size:16px;line-height:1.7;color:#2b2540;margin-top:12px;overflow-wrap:anywhere}
-.prompt mark{background:#d9f4ec;color:#0b604e;border-radius:6px;padding:2px 6px;font:600 .9em ui-monospace,Consolas,monospace;white-space:nowrap}
-#copy{flex:none}
+.step{margin-top:12px;background:#fbfaff;border-style:dashed;border-color:#cfc6ea}
+.step .bar{flex-wrap:nowrap}.step .bar button{flex:none}
+.step p{font-size:16px;line-height:1.7;color:#2b2540;margin-top:12px;overflow-wrap:anywhere}
+.step mark{background:#d9f4ec;color:#0b604e;border-radius:6px;padding:2px 6px;font:600 .9em ui-monospace,Consolas,monospace;white-space:nowrap}
+.step textarea{display:block;width:100%;margin-top:12px;padding:12px 14px;border:1px solid #d5cfe5;border-radius:10px;background:white;color:#2b2540;font:15px/1.55 system-ui,sans-serif;resize:vertical}
+#sampleNote{display:block;margin-top:6px;font-size:13px}
+#restored{white-space:pre-wrap;background:white;border:1px solid #c5e6dc;border-radius:10px;padding:14px 16px;margin-top:12px}
+#restored mark{font:600 1em system-ui,sans-serif;white-space:normal}
 @media(max-width:760px){.intro h1{font-size:30px}.intro p{font-size:15px}#studio h1{font-size:26px}}

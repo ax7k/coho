@@ -9,6 +9,19 @@ function status(s){
  $('feedback').hidden=!s;
 }
 
+// Written for the example only. It stands in for what an assistant would send back.
+const sampleReply=`Subject: Student records file
+
+Dear [Person A],
+
+Thank you for your request. We can’t send the student records file to the outside vendor until the data sharing form is approved. I’ve copied in Dr. [Person B] from the data office, who can help with the form.
+
+If you have any questions, please call me on [Number A].
+
+Kind regards`;
+const trailing=/[.,!?؟،;:]+$/;
+
+// One recording, one card: the transcript and the waveform both show what was replaced.
 function editor(demo){
  const root=document.getElementById('panel');
  const panel=demo?root:root.cloneNode(true);
@@ -16,42 +29,37 @@ function editor(demo){
  const $=key=>controls[key]||document.getElementById(key);
  if(!demo){
   for(const [id,el] of Object.entries(controls))el.id='my-'+id;
-  $('original').replaceChildren();$('processed').replaceChildren();
   document.getElementById('review').append(panel);
  }
- $('processed').classList.add('processed');$('save').classList.add('save');
- let groups=[],aliasFor,source,protectedAudio;
-function player(id,processed){
- const box=$(id);
- box.append($('track').content.cloneNode(true));
- const el=q=>box.querySelector(q), sound=el('audio'), seek=el('input'), wave=el('canvas'),btn=el('.play'),copy=el('.words');
- const name=processed?'Processed':'Original';
- el('h3').textContent=name;
- seek.setAttribute('aria-label','Seek '+name);
- let duration=0,url,items=[],data;
+ const sound=$('sound'),seek=$('seek'),wave=$('wave'),copy=$('words');
+ let groups=[],aliasFor,source,protectedAudio,view='original',items=[],data,duration=0,url;
+
  function paint(){
   if(!data||!wave.clientWidth)return;
   const w=wave.clientWidth,h=wave.clientHeight,scale=devicePixelRatio||1;
   wave.width=w*scale;wave.height=h*scale;
   const c=wave.getContext('2d');c.scale(scale,scale);
-  for(const item of items)if(item.tag){
-   c.fillStyle=processed?'#c7efe5':'#e7dffc';
-   c.fillRect(item.a*w/duration,0,(item.b-item.a)*w/duration,h)
+  const marked=items.filter(item=>item.state);
+  for(const item of marked){
+   c.fillStyle=item.state==='done'?'#c7efe5':'#e7dffc';
+   c.fillRect(item.a*w/duration,0,Math.max(3,(item.b-item.a)*w/duration),h)
   }
-  c.fillStyle=processed?'#178571':'#6844ca';
+  const step=Math.max(4,Math.floor(data.length/(w*32)));
   for(let i=0;i<w;i+=3){
    let peak=0;
-   for(let j=Math.floor(i/w*data.length);j<Math.min(data.length,(i+3)/w*data.length);j+=Math.max(4,Math.floor(data.length/(w*32))))peak=Math.max(peak,Math.abs(data[j]));
-   const v=1+Math.sqrt(peak)*(h/2-5);c.fillRect(i,h/2-v,1.8,2*v);
+   for(let j=Math.floor(i/w*data.length);j<Math.min(data.length,(i+3)/w*data.length);j+=step)peak=Math.max(peak,Math.abs(data[j]));
+   const t=(i+1.5)/w*duration,v=1+Math.sqrt(peak)*(h/2-5);
+   c.fillStyle=marked.some(item=>item.state==='done'&&item.a<=t&&item.b>t)?'#178571':'#6844ca';
+   c.fillRect(i,h/2-v,1.8,2*v);
   }
   c.fillStyle='#201638';c.fillRect(sound.currentTime*w/duration,0,2,h);
  }
  function update(){
   if(!duration)return;
-  const t=sound.currentTime;
-  seek.value=t;el('.clock').textContent=seconds(t)+' / '+seconds(duration);
-  btn.textContent=sound.paused?'▶':'Ⅱ';
-  btn.setAttribute('aria-label',(sound.paused?'Play ':'Pause ')+name);
+  const t=sound.currentTime,button=$('play');
+  seek.value=t;$('clock').textContent=seconds(t)+' / '+seconds(duration);
+  button.textContent=sound.paused?'▶':'Ⅱ';
+  button.setAttribute('aria-label',(sound.paused?'Play ':'Pause ')+view+' audio');
   for(const i of items){
    const active=!sound.paused&&i.a<=t&&i.b>t;
    if(active&&!i.button.classList.contains('active')&&copy.scrollHeight>copy.clientHeight){
@@ -62,45 +70,54 @@ function player(id,processed){
   }
   paint()
  }
- function reset(){
+ function silence(){
   sound.pause();sound.removeAttribute('src');sound.load();
   if(url)URL.revokeObjectURL(url);
-  url=null;data=null;duration=0;items=[];copy.replaceChildren();
+  url=null;data=null;duration=0;
  }
- function set(pcm,marks,summary){
+ // Draws the transcript once. Replaced details keep their original, struck through, beside the replacement.
+ function show(){
+  const processed=view==='processed'&&!!protectedAudio;
+  const pcm=processed?protectedAudio.pcm:source;
   if(data!==pcm){
-   reset();data=pcm;duration=pcm.length/rate;seek.max=duration;
+   silence();data=pcm;duration=pcm.length/rate;seek.max=duration;
    url=URL.createObjectURL(wav(pcm));sound.src=url;
   }
-  el('.summary').textContent=summary;
+  const byGroup=new Map((protectedAudio?.marks||[]).map(m=>[m.g,m]));
+  const sounded=({tone:'Beep',silence:'Silence'})[$('mode').value];
   copy.replaceChildren();items=[];
-  const byGroup=new Map(marks.map(m=>[m.g,m]));
   let shift=0;
   for(const g of groups){
    const m=byGroup.get(g),button=document.createElement('button');
-   const tag=processed?!!m:g.suggested||g.hidden;
-   const label=({tone:'Beep',silence:'Silence'})[$('mode').value]||g.alias;
-   button.textContent=m?label+(g.text.match(/[.!?؟]$/)?.[0]||''):g.text;
-   button.classList.toggle('tag',tag);
+   const state=m?'done':g.suggested?'found':'';
+   if(m){
+    const was=document.createElement('s'),now=document.createElement('b');
+    was.textContent=g.text.replace(trailing,'');now.textContent=sounded||g.alias;
+    button.append(was,now,g.text.match(trailing)?.[0]||'');
+    button.setAttribute('aria-label',was.textContent+', replaced with '+now.textContent);
+   }else button.textContent=g.text;
+   if(state)button.classList.add('tag',state);
    button.setAttribute('aria-pressed',g.hidden);
-   button.title=g.hidden?'Restore in processed track':'Replace in processed track';
+   button.title=g.hidden?'Keep this in the processed audio':'Replace this in the processed audio';
    button.onclick=()=>{g.hidden=!g.hidden;refresh()};
    copy.append(button);
-   items.push({button,tag,a:m?.start??g.start+shift,b:m?.end??g.end+shift});
+   items.push({button,state,a:processed?m?.start??g.start+shift:g.start,b:processed?m?.end??g.end+shift:g.end});
    shift=m?.shift??shift;
   }
+  $('hear').hidden=!protectedAudio;
+  $('hearOriginal').setAttribute('aria-pressed',!processed);
+  $('hearProcessed').setAttribute('aria-pressed',processed);
   update()
  }
- btn.onclick=()=>{
+ $('play').onclick=()=>{
   if(!sound.paused)return sound.pause();
-  pause();sound.play().catch(()=>status('Unable to play the track. Try again.'));
+  pause();sound.play().catch(()=>status('Unable to play the recording. Try again.'));
  };
  seek.oninput=()=>{sound.currentTime=+seek.value;update()};
  for(const event of ['play','pause','timeupdate','ended','loadedmetadata'])sound.addEventListener(event,update);
  new ResizeObserver(paint).observe(wave);
- return {set,reset,sound}
-}
-const original=player('original',false),edited=player('processed',true);
+ $('hearOriginal').onclick=()=>{view='original';show()};
+ $('hearProcessed').onclick=()=>{view='processed';show()};
 
 function load(pcm,chunks){
  let prev=-1;
@@ -118,11 +135,13 @@ function load(pcm,chunks){
   if(hit)g.alias=aliasFor(g);
   groups.push(g);i=last;
  }
- source=pcm;
+ source=pcm;protectedAudio=null;view='original';
  $('panel').hidden=false;
  $('discard').hidden=demo;
  if(!demo)$('title').textContent='Your recording';
  $('origin').textContent=demo?'Fictional example · Saved timings':'Nano · '+words.length+' timed words';
+ $('reply').value=demo?sampleReply:'';
+ $('sampleNote').hidden=!demo;
  refresh()
 }
 function refresh(){
@@ -130,15 +149,18 @@ function refresh(){
  const hidden=groups.filter(g=>g.hidden),suggested=groups.filter(g=>g.suggested);
  const pending=suggested.filter(g=>!g.hidden).length;
  for(const g of hidden)g.alias??=aliasFor(g);
- $('clear').hidden=$('save').hidden=$('processed').hidden=!hidden.length;
+ const before=!!protectedAudio;
+ protectedAudio=hidden.length?render(source,hidden,$('mode').value,voices):null;
+ // Play the result as soon as there is one. After that the listener's choice stands.
+ if(!protectedAudio)view='original';
+ else if(!before)view='processed';
+ $('clear').hidden=$('save').hidden=!hidden.length;
  $('all').hidden=!pending;
  $('all').textContent=hidden.length?'Process remaining ('+pending+')':'Process audio';
- original.set(source,[],suggested.length? suggested.length+' detail'+(suggested.length===1?'':'s')+' detected':'No automatic matches');
- protectedAudio=null;
- if(hidden.length){
-  protectedAudio=render(source,hidden,$('mode').value,voices);
-  edited.set(protectedAudio.pcm,protectedAudio.marks,hidden.length+' replacement'+(hidden.length===1?'':'s')+' · '+$('mode').selectedOptions[0].textContent)
- }else edited.reset();
+ const sounded=({tone:'a beep',voice:'spoken aliases',silence:'silence'})[$('mode').value];
+ $('summary').textContent=(suggested.length?suggested.length+' detail'+(suggested.length===1?'':'s')+' detected':'No automatic matches')
+  +(hidden.length?' · '+hidden.length+' replaced with '+sounded:'');
+ show();
  // The same edit as text: placeholders stand in for each replaced detail.
  const text=$('text');
  text.replaceChildren();
@@ -146,15 +168,41 @@ function refresh(){
   if(g.hidden){
    const mark=document.createElement('mark');
    mark.textContent='['+g.alias+']';
-   text.append(mark,(g.text.match(/[.,!?؟،;:]+$/)?.[0]||'')+' ');
+   text.append(mark,(g.text.match(trailing)?.[0]||'')+' ');
   }else text.append(g.text+' ');
  }
  $('prompt').hidden=demo&&!hidden.length;
- $('promptTitle').textContent=hidden.length?'Prompt to share':'Transcript';
+ $('restore').hidden=!hidden.length;
+ $('promptTitle').textContent=hidden.length?'1 · Send this to your assistant':'Transcript';
  $('promptNote').textContent=hidden.length?hidden.length+' detail'+(hidden.length===1?'':'s')+' replaced with placeholders':'Nothing replaced yet';
- $('note').textContent=hidden.length?(pending?pending+' highlighted details still audible.':'Compare both tracks. Click a word to restore or replace it.'):
+ restore();
+ $('note').textContent=hidden.length?(pending?pending+' highlighted details still audible.':'Click a word to restore or replace it.'):
  pending?'Process the highlighted details or click individual words.':'Click any words you want to replace.';
 }
+// Fills placeholders in the assistant's reply from the details kept in this tab.
+function restore(){
+ const reply=$('reply').value,out=$('restored'),known=new Map();
+ for(const g of groups)if(g.hidden){
+  const original=g.text.replace(trailing,''),key=g.alias.toLowerCase();
+  if((known.get(key)||'').length<original.length)known.set(key,original);
+ }
+ out.replaceChildren();
+ let filled=0,last=0;
+ for(const match of reply.matchAll(/\[([A-Za-z]+ [A-Za-z]{1,2})\]/g)){
+  const original=known.get(match[1].toLowerCase());
+  if(!original)continue;
+  const mark=document.createElement('mark');
+  mark.textContent=original;
+  out.append(reply.slice(last,match.index),mark);
+  last=match.index+match[0].length;filled++;
+ }
+ out.append(reply.slice(last));
+ const written=reply.trim().length>0;
+ out.hidden=$('copyBack').hidden=!written;
+ $('restoreNote').textContent=!written?'Paste the assistant’s reply. Placeholders are filled in on this device.':
+  filled?filled+' placeholder'+(filled===1?'':'s')+' filled in on this device':'No known placeholders in this text';
+}
+$('reply').oninput=()=>{$('sampleNote').hidden=true;restore()};
 $('all').onclick=()=>{for(const g of groups)if(g.suggested)g.hidden=true;refresh()};
 $('clear').onclick=()=>{for(const g of groups)g.hidden=false;refresh()};
 $('mode').onchange=refresh;
@@ -164,21 +212,25 @@ $('save').onclick=()=>{
  link.href=URL.createObjectURL(wav(protectedAudio.pcm));link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 };
-$('copy').onclick=async()=>{
- const button=$('copy');
- try{
-  await navigator.clipboard.writeText($('text').textContent.trim());
-  button.textContent='Copied ✓';
- }catch{
-  // Clipboard access can be blocked. Select the text so Ctrl+C still works.
-  getSelection().selectAllChildren($('text'));
-  button.textContent='Selected · press Ctrl+C';
- }
- setTimeout(()=>button.textContent='Copy prompt',2200)
-};
+function copier(button,from,label){
+ button.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(from.textContent.trim());
+   button.textContent='Copied ✓';
+  }catch{
+   // Clipboard access can be blocked. Select the text so Ctrl+C still works.
+   getSelection().selectAllChildren(from);
+   button.textContent='Selected · press Ctrl+C';
+  }
+  setTimeout(()=>button.textContent=label,2200)
+ };
+}
+copier($('copy'),$('text'),'Copy prompt');
+copier($('copyBack'),$('restored'),'Copy result');
 
  function discard(){
-  original.reset();edited.reset();groups=[];source=protectedAudio=aliasFor=null;panel.hidden=true;
+  silence();copy.replaceChildren();items=[];groups=[];source=protectedAudio=aliasFor=null;
+  $('reply').value='';panel.hidden=true;
  }
  $('discard').onclick=()=>{discard();pending=null;status('Recording discarded.');state('idle')};
  return {load,discard}

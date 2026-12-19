@@ -269,7 +269,7 @@ export function findDetailSuggestions(words) {
 
   const cuePatterns = [
     ["Employee ID", /\b(?:employee|staff|personnel)\s+(?:id|i\.?d\.?|number)(?: number)?\b/g, 3],
-    ["Phone number", /\b(?:(?:phone|callback|mobile|telephone) number|(?:call|text|reach) me at\b)/g, 7],
+    ["Phone number", /\b(?:(?:phone|callback|mobile|telephone) number|(?:call|text|reach|ring|message) (?:me|him|her|us|them) (?:at|on)\b)/g, 7],
     ["Access code", /\b(?:(?:access|door|entry|security|verification|one[- ]time|unlock) code|passcode|pin(?: code)?)\b/g, 3],
     ["Account number", /\b(?:(?:account|(?:credit |debit )?card) number|social security number|ssn)\b/g, 4],
     ["Phone number", /(?:^|[^\p{L}])(?:رقم (?:هاتفي?|جوالي?|تليفوني?|الهاتف|الجوال|التليفون|الموبايل|المحمول)|رقمي)(?!\p{L})/gu, 7],
@@ -316,7 +316,7 @@ export function findDetailSuggestions(words) {
 
   detect("Phone number", /(?<![\p{L}\d])\+[1-9]\d{0,2}(?:[ ()\u00a0.،–-]*\d){6,13}(?!\d)/dgu);
   detect("Phone number", /(?<![\p{L}\d])(?:1[ .،–-]+)?\(?[2-9]\d{2}\)?[ .،–-]*[2-9]\d{2}[ .،–-]*\d{4}(?![\p{L}\d])/dgu);
-  detect("Phone number", /(?<![\p{L}\d])(?:05\d[ .،–-]+\d{3}[ .،–-]+\d{4}|01[0125]\d[ .،–-]+\d{3}[ .،–-]+\d{4}|07\d{3}[ .،–-]+\d{6})(?![\p{L}\d])/dgu);
+  detect("Phone number", /(?<![\p{L}\d])(?:05\d[ .،–-]+\d{3}[ .،–-]+\d{4}|05\d{8}|01[0125]\d[ .،–-]+\d{3}[ .،–-]+\d{4}|07\d{3}[ .،–-]+\d{6})(?![\p{L}\d])/dgu);
   // Once a name has been introduced, flag later standalone mentions as well.
   // A repeat must be capitalised unless it is a listed given name, so "Mark" does not flag every "mark".
   for(const person of results.filter(r=>r.label==='Name')){

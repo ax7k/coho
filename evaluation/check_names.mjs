@@ -6,8 +6,10 @@ import { findDetailSuggestions } from "../docs/details.js";
 const cases = [
   // The sentence that was missed in the 30-second browser release.
   ["And I have this colleague whose name is Ahmed. So I want to see how it works.", ["Ahmed"]],
-  ["My colleague Omar Hassan asked if he can send the student records file to an outside vendor.", ["Omar Hassan"]],
+  ["Draft a short, polite email to my colleague Omar Hassan.", ["Omar Hassan"]],
+  ["Copy in Dr. Sarah Khan from the data office and say he can call me on 050-123-4567.", ["Sarah Khan", "050-123-4567"]],
   ["His employee ID is 7426, and his phone number is 050-123-4567.", ["7426", "050-123-4567"]],
+  ["You can ring me on 0501234567 after four.", ["0501234567"]],
   ["I spoke with Ahmed yesterday about the audit.", ["Ahmed"]],
   ["Can you ask Sara to review the draft?", ["Sara"]],
   ["Please email Dr. Khalid Al Mansoori before Sunday.", ["Khalid Al Mansoori"]],

@@ -41,7 +41,9 @@ with sync_playwright() as w:
     p.on('pageerror', lambda m: (print('PAGE ERROR', m, flush=True), errors.append(str(m))))
     # The page should only ever read: no uploads of audio or text.
     p.on('request', lambda r: errors.append(r.method + ' ' + r.url) if r.method != 'GET' else None)
-    p.context.new_cdp_session(p).send('Network.setCacheDisabled', {'cacheDisabled': True})
+    # Keep a reference: a collected session drops the setting and a reused profile then shows stale files.
+    cdp = p.context.new_cdp_session(p)
+    cdp.send('Network.setCacheDisabled', {'cacheDisabled': True})
     p.goto(url)
     l = p.locator
 
@@ -49,45 +51,72 @@ with sync_playwright() as w:
     expect(l('#panel')).to_be_visible(timeout=20000)
     assert p.evaluate("document.querySelector('#panel').getBoundingClientRect().top < document.querySelector('#studio').getBoundingClientRect().top")
     assert l('#mode').input_value() == 'tone'
-    found = l('#original .tag').all_text_contents()
+    found = l('#recording .tag').all_text_contents()
     print('example details:', found, flush=True)
-    assert found == ['Omar Hassan', '7426,', '050-123-4567.'], found
-    expect(l('#prompt')).to_be_hidden()
+    assert found == ['Omar Hassan.', 'Sarah Khan', '050-123-4567.'], found
+    for part in ['#prompt', '#restore', '#hear']:
+        expect(l(part)).to_be_hidden()
+    assert l('#recording canvas').count() == 1, 'the example should have one waveform'
     l('#all').click()
-    assert l('#processed .tag').count() == 3
+
+    # One card shows the change in place: the original struck through beside its replacement.
+    assert l('#recording .done').count() == 3
+    assert l('#recording .done s').all_text_contents() == ['Omar Hassan', 'Sarah Khan', '050-123-4567']
+    assert l('#recording .done b').all_text_contents() == ['Beep', 'Beep', 'Beep']
+    expect(l('#hearProcessed')).to_have_attribute('aria-pressed', 'true')
     text = l('#text').inner_text()
     print('prompt to share:', text, flush=True)
-    for private in ['Omar', 'Hassan', '7426', '4567']:
+    for private in ['Omar', 'Hassan', 'Sarah', 'Khan', '4567']:
         assert private not in text, private
-    for placeholder in ['[Person A]', '[Number A],', '[Number B].']:
+    for placeholder in ['[Person A].', '[Person B]', '[Number A].']:
         assert placeholder in text, placeholder
-    assert 'data sharing policy' in text and 'three short bullet points' in text
+    assert 'polite email' in text and 'data sharing form is approved' in text
     p.screenshot(path=str(out / 'example.png'), full_page=True)
     l('#copy').click()
     expect(l('#copy')).to_contain_text('Copied')
     assert p.evaluate('navigator.clipboard.readText()') == text.strip()
-    for name in ['original', 'processed']:
-        l('#' + name + ' .play').click()
-        p.wait_for_timeout(600)
-        assert l('#' + name + ' audio').evaluate('a=>a.currentTime') > 0
-    assert l('#original audio').evaluate('a=>a.paused'), 'both tracks played at once'
-    l('#processed .play').click()
+
+    # The sample reply gets its placeholders filled in on the page.
+    restored = l('#restored').inner_text()
+    print('details put back:', ' / '.join(line for line in restored.splitlines() if line.strip()), flush=True)
+    for detail in ['Dear Omar Hassan,', 'Dr. Sarah Khan', 'call me on 050-123-4567.']:
+        assert detail in restored, detail
+    assert '[' not in restored
+    l('#copyBack').click()
+    expect(l('#copyBack')).to_contain_text('Copied')
+    copied = p.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n')  # Windows clipboards use CRLF
+    assert copied == restored.strip(), repr(copied)
+    l('#reply').fill('Hi [person a], nothing for [Person Z].')
+    assert l('#restored').inner_text() == 'Hi Omar Hassan, nothing for [Person Z].'
+
+    # Both versions play from the same player, one at a time.
+    shorter = l('#clock').inner_text()
+    l('#play').click()
+    p.wait_for_timeout(600)
+    assert l('#sound').evaluate('a=>a.currentTime') > 0
+    l('#hearOriginal').click()
+    assert l('#sound').evaluate('a=>a.paused') and l('#clock').inner_text() != shorter
+    l('#play').click()
+    p.wait_for_timeout(600)
+    assert l('#sound').evaluate('a=>a.currentTime') > 0
+    l('#hearProcessed').click()
     for mode in ['voice', 'silence', 'tone']:
         l('#mode').select_option(mode)
         with p.expect_download() as dl:
             l('#save').click()
         dl.value.save_as(str(out / ('prompt-' + mode + '.wav')))
     l('#mode').select_option('voice')
-    assert '[Person A]' in l('#text').inner_text() and l('#processed .tag').first.inner_text() == 'Person A'
+    assert '[Person A]' in l('#text').inner_text() and l('#recording .done b').first.inner_text() == 'Person A'
     l('#mode').select_option('tone')
     l('#clear').click()
-    expect(l('#prompt')).to_be_hidden()
+    for part in ['#prompt', '#restore', '#hear']:
+        expect(l(part)).to_be_hidden()
     l('#all').click()
     p.set_viewport_size({'width': 360, 'height': 830})
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'page scrolls sideways on a phone'
     p.screenshot(path=str(out / 'example-mobile.png'), full_page=True)
     p.set_viewport_size({'width': 1280, 'height': 1250})
-    print('PASS example, copy, playback and export', flush=True)
+    print('PASS example, copy, details put back, playback and export', flush=True)
     if 'ui' in sys.argv:
         assert not errors, errors
         c.close()
@@ -121,18 +150,22 @@ with sync_playwright() as w:
     # 4. Stop: mic released, full recording checked again, placeholders in the text.
     l('#mic').click()
     expect(l('#mic')).to_be_enabled(timeout=240000)
-    print(l('#status').inner_text(), l('#my-original .tag').all_text_contents(), flush=True)
+    print(l('#status').inner_text(), l('#my-recording .done s').all_text_contents(), flush=True)
     assert p.evaluate('testStream.getTracks().every(t=>t.readyState==="ended")'), 'microphone still open after stop'
     expect(l('#my-title')).to_have_text('Your recording')
-    expect(l('#my-processed')).to_be_visible()
+    expect(l('#my-hearProcessed')).to_have_attribute('aria-pressed', 'true')
     mine = l('#my-text').inner_text()
     print('recorded prompt:', mine, flush=True)
-    assert l('#my-processed .tag').count() >= 3
-    assert '[Person A]' in mine and 'Omar' not in mine and '7426' not in mine and '4567' not in mine
-    assert mine.count('[Person A]') >= 2 and '[Person B]' not in mine, 'the same name should keep one alias'
+    assert l('#my-recording .done').count() >= 4
+    assert '[Person A]' in mine and '[Person B]' in mine and '[Number A]' in mine
+    for private in ['Omar', 'Hassan', 'Khan', '4567']:
+        assert private not in mine, private
+    assert mine.count('[Person A]') >= 2 and '[Person C]' not in mine, 'the same name should keep one alias'
     p.screenshot(path=str(out / 'recording.png'), full_page=True)
     l('#my-copy').click()
     assert p.evaluate('navigator.clipboard.readText()') == mine.strip()
+    l('#my-reply').fill('Dear [Person A], please call [Number A].')
+    assert l('#my-restored').inner_text() == 'Dear Omar Hassan, please call 050-123-4567.'
 
     # 5. Discard, cancel and a blocked microphone all leave the page usable with nothing kept.
     l('#my-discard').click()

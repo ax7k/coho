@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="13" fill="#5734C9"/>
-  <path d="M10 21v6m6-11v16m6-21v26m7-20v14m7-10v6" stroke="#F9F6FF" stroke-width="2.7" stroke-linecap="round"/>
-  <path d="M25.3 11.5h4.6l-4.4 25h-4.6z" fill="#5734C9"/>
-  <path d="M30 9.5 25 38" stroke="#D7FC88" stroke-width="2.2" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6E47E6"/>
+      <stop offset="1" stop-color="#4A27B8"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="13" fill="url(#g)"/>
+  <!-- One wave that settles into a quiet line. -->
+  <path d="M9 24C12 24 12 11 15.2 11C19 11 19 34 22.8 34C26.2 34 26.2 18.5 29.5 18.5C32.2 18.5 32.2 24 34.8 24H39.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
