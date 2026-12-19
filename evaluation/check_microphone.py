@@ -57,7 +57,7 @@ with sync_playwright() as w:
     found = l('#recording .tag').all_text_contents()
     print('example details:', found, flush=True)
     assert found == ['Omar Hassan.', 'Sarah Khan', '050-123-4567.'], found
-    for part in ['#prompt', '#restore', '#hear']:
+    for part in ['#prompt', '#hear', '#save']:
         expect(l(part)).to_be_hidden()
     assert l('#recording canvas').count() == 1, 'the example should have one waveform'
     l('#all').click()
@@ -79,22 +79,8 @@ with sync_playwright() as w:
     expect(l('#copy')).to_contain_text('Copied')
     assert p.evaluate('navigator.clipboard.readText()') == text.strip()
 
-    # Putting details back is an optional extra: closed until asked for, then filled in on the page.
-    expect(l('#restore')).to_be_visible()
-    assert l('#restore').get_attribute('open') is None, 'the restore tool should start closed'
-    expect(l('#reply')).to_be_hidden()
-    l('#restore summary').click()
-    restored = l('#restored').inner_text()
-    print('details put back:', ' / '.join(line for line in restored.splitlines() if line.strip()), flush=True)
-    for detail in ['Dear Omar Hassan,', 'Dr. Sarah Khan', 'call me on 050-123-4567.']:
-        assert detail in restored, detail
-    assert '[' not in restored
-    l('#copyBack').click()
-    expect(l('#copyBack')).to_contain_text('Copied')
-    copied = p.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n')  # Windows clipboards use CRLF
-    assert copied == restored.strip(), repr(copied)
-    l('#reply').fill('Hi [person a], nothing for [Person Z].')
-    assert l('#restored').inner_text() == 'Hi Omar Hassan, nothing for [Person Z].'
+    # An example offers no download. That is for your own recording.
+    expect(l('#save')).to_be_hidden()
 
     # Both versions play from the same player, one at a time.
     shorter = l('#clock').inner_text()
@@ -107,16 +93,13 @@ with sync_playwright() as w:
     p.wait_for_timeout(600)
     assert l('#sound').evaluate('a=>a.currentTime') > 0
     l('#hearProcessed').click()
-    for mode in ['voice', 'silence', 'tone']:
-        l('#mode').select_option(mode)
-        with p.expect_download() as dl:
-            l('#save').click()
-        dl.value.save_as(str(out / ('prompt-' + mode + '.wav')))
     l('#mode').select_option('voice')
     assert '[Person A]' in l('#text').inner_text() and l('#recording .done b').first.inner_text() == 'Person A'
+    l('#mode').select_option('silence')
+    assert l('#recording .done b').first.inner_text() == 'Silence'
     l('#mode').select_option('tone')
     l('#clear').click()
-    for part in ['#prompt', '#restore', '#hear']:
+    for part in ['#prompt', '#hear']:
         expect(l(part)).to_be_hidden()
 
     # The other examples are different recordings with different details.
@@ -144,21 +127,15 @@ with sync_playwright() as w:
         for placeholder in placeholders:
             assert placeholder in text, placeholder
         if swearing:
-            # They stay blurred after processing, are bleeped in every mode, and have nothing to put back.
+            # They stay blurred after processing and are bleeped even when spoken aliases are chosen.
             assert l('#recording .done s.veil').count() == 3 and l('#recording .veil').evaluate_all(blurred)
             l('#mode').select_option('voice')
             assert l('#recording .done b').all_text_contents() == ['Beep', 'Beep', 'Beep']
             l('#mode').select_option('tone')
-            expect(l('#restore')).to_be_hidden()
-        else:
-            expect(l('#restore')).to_be_visible()
-        expect(l('#reply')).to_be_hidden()
+        expect(l('#save')).to_be_hidden()
         l('#play').click()
         p.wait_for_timeout(500)
         assert l('#sound').evaluate('a=>a.currentTime') > 0
-        with p.expect_download() as dl:
-            l('#save').click()
-        dl.value.save_as(str(out / (label.split()[0].lower() + '-tone.wav')))
         p.screenshot(path=str(out / (label.split()[0].lower() + '.png')), full_page=True)
     l('#examples button', has_text='AI prompt').click()
     expect(l('#title')).to_have_text('A request dictated to an AI assistant')
@@ -168,7 +145,7 @@ with sync_playwright() as w:
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'page scrolls sideways on a phone'
     p.screenshot(path=str(out / 'example-mobile.png'), full_page=True)
     p.set_viewport_size({'width': 1280, 'height': 1250})
-    print('PASS example, copy, details put back, playback and export', flush=True)
+    print('PASS examples, copy and playback', flush=True)
     if 'ui' in sys.argv:
         assert not errors, errors
         c.close()
@@ -216,9 +193,12 @@ with sync_playwright() as w:
     p.screenshot(path=str(out / 'recording.png'), full_page=True)
     l('#my-copy').click()
     assert p.evaluate('navigator.clipboard.readText()') == mine.strip()
-    l('#my-restore summary').click()
-    l('#my-reply').fill('Dear [Person A], please call [Number A].')
-    assert l('#my-restored').inner_text() == 'Dear Omar Hassan, please call 050-123-4567.'
+    # Your own recording can be downloaded in every replacement mode.
+    for mode in ['voice', 'silence', 'tone']:
+        l('#my-mode').select_option(mode)
+        with p.expect_download() as dl:
+            l('#my-save').click()
+        dl.value.save_as(str(out / ('recording-' + mode + '.wav')))
 
     # 5. Discard, cancel and a blocked microphone all leave the page usable with nothing kept.
     l('#my-discard').click()

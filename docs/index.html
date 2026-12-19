@@ -24,11 +24,6 @@
 <div class="bar tools"><label>Replace with <select id="mode"><option value="tone" selected>Beep</option><option value="voice">Spoken aliases</option><option value="silence">Silence</option></select></label>
 <div class="actions"><button id="clear" hidden>Restore all</button><button id="all" class="primary">Process audio</button></div></div>
 <div id="prompt" class="card step" hidden><div class="bar"><div><h3 id="promptTitle">Redacted text</h3><small id="promptNote"></small></div><button id="copy">Copy text</button></div><p id="text" dir="auto"></p></div>
-<details id="restore" class="card step" hidden><summary>Put details back into text that uses these placeholders</summary>
-<div class="bar"><small id="restoreNote"></small><button id="copyBack" hidden>Copy result</button></div>
-<textarea id="reply" rows="6" dir="auto" placeholder="Paste text that contains placeholders such as [Person A]" aria-label="Text with placeholders"></textarea>
-<small id="sampleNote" hidden>Sample reply written for this example. Replace it with your own text.</small>
-<p id="restored" dir="auto" hidden></p></details>
 <div class="bar foot"><p id="note" role="status"></p><button id="save" class="primary save" hidden>Download WAV ↓</button></div>
 </section>
 <section id="studio">

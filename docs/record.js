@@ -9,19 +9,9 @@ function status(s){
  $('feedback').hidden=!s;
 }
 
-// Written for the example only. It stands in for what an assistant would send back.
-const sampleReply=`Subject: Student records file
-
-Dear [Person A],
-
-Thank you for your request. We can’t send the student records file to the outside vendor until the data sharing form is approved. I’ve copied in Dr. [Person B] from the data office, who can help with the form.
-
-If you have any questions, please call me on [Number A].
-
-Kind regards`;
 // Each example has to hold up: the words were said for a reason, and the next audience has no use for them.
 const examples=[
- {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',reply:sampleReply,
+ {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',
   why:'The email needs your colleague’s name and your phone number. The assistant doesn’t, so it can write around placeholders.'},
  {id:'podcast',label:'Podcast clip',title:'A podcast clip before it is published',
   why:'The story is worth publishing. The swearing isn’t, so those words stay blurred here and are bleeped in the audio.'},
@@ -165,9 +155,6 @@ function load(pcm,chunks,example){
  $('title').textContent=demo?example.title:'Your recording';
  $('why').textContent=demo?example.why:'';$('why').hidden=!demo;
  $('origin').textContent=demo?'Fictional example · Saved timings':'Nano · '+words.length+' timed words';
- $('reply').value=demo&&example.reply||'';
- $('sampleNote').hidden=!(demo&&example.reply);
- $('restore').open=false;
  refresh()
 }
 function refresh(){
@@ -180,7 +167,9 @@ function refresh(){
  // Play the result as soon as there is one. After that the listener's choice stands.
  if(!protectedAudio)view='original';
  else if(!before)view='processed';
- $('clear').hidden=$('save').hidden=!hidden.length;
+ $('clear').hidden=!hidden.length;
+ // An example has nothing worth keeping. A download is for your own recording.
+ $('save').hidden=demo||!hidden.length;
  $('all').hidden=!pending;
  $('all').textContent=hidden.length?'Process remaining ('+pending+')':'Process audio';
  // Swear words are always bleeped, so spoken aliases only apply when something else is replaced too.
@@ -200,38 +189,11 @@ function refresh(){
   }else text.append(g.text+' ');
  }
  $('prompt').hidden=demo&&!hidden.length;
- // A bleep has nothing to put back. The restore tool is for names and numbers.
- $('restore').hidden=!hidden.some(g=>g.label!=='Profanity');
  $('promptTitle').textContent=hidden.length?'Redacted text':'Transcript';
  $('promptNote').textContent=hidden.length?tally(hidden)+' replaced with placeholders':'Nothing replaced yet';
- restore();
  $('note').textContent=hidden.length?(pending?plural(pending,'highlighted word')+' still audible.':'Click a word to restore or replace it.'):
  pending?'Process the highlighted words or click individual words.':'Click any words you want to replace.';
 }
-// Fills placeholders in the assistant's reply from the details kept in this tab.
-function restore(){
- const reply=$('reply').value,out=$('restored'),known=new Map();
- for(const g of groups)if(g.hidden){
-  const original=g.text.replace(trailing,''),key=g.alias.toLowerCase();
-  if((known.get(key)||'').length<original.length)known.set(key,original);
- }
- out.replaceChildren();
- let filled=0,last=0;
- for(const match of reply.matchAll(/\[([A-Za-z]+ [A-Za-z]{1,2})\]/g)){
-  const original=known.get(match[1].toLowerCase());
-  if(!original)continue;
-  const mark=document.createElement('mark');
-  mark.textContent=original;
-  out.append(reply.slice(last,match.index),mark);
-  last=match.index+match[0].length;filled++;
- }
- out.append(reply.slice(last));
- const written=reply.trim().length>0;
- out.hidden=$('copyBack').hidden=!written;
- $('restoreNote').textContent=!written?'For text written around the placeholders, such as a reply from an assistant. They are filled in on this device.':
-  filled?filled+' placeholder'+(filled===1?'':'s')+' filled in on this device':'No known placeholders in this text';
-}
-$('reply').oninput=()=>{$('sampleNote').hidden=true;restore()};
 $('all').onclick=()=>{for(const g of groups)if(g.suggested)g.hidden=true;refresh()};
 $('clear').onclick=()=>{for(const g of groups)g.hidden=false;refresh()};
 $('mode').onchange=refresh;
@@ -255,11 +217,10 @@ function copier(button,from,label){
  };
 }
 copier($('copy'),$('text'),'Copy text');
-copier($('copyBack'),$('restored'),'Copy result');
 
  function discard(){
   silence();copy.replaceChildren();items=[];groups=[];source=protectedAudio=aliasFor=null;
-  $('reply').value='';panel.hidden=true;
+  panel.hidden=true;
  }
  $('discard').onclick=()=>{discard();pending=null;status('Recording discarded.');state('idle')};
  return {load,discard}

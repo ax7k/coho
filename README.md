@@ -17,15 +17,13 @@ Hushcut is a local audio redaction editor for voice notes and screen recordings.
 | **Podcast clip** | Listeners, once it is published | Three swear words. They are blurred on screen from the start and bleeped in the audio. |
 | **Training call** | New agents learning how a refund is handled | The caller’s name and phone number. The agent needed them to verify her. Trainees don’t. |
 
-One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Try spoken aliases or silence, or download the processed WAV.
-
-If text comes back written around those placeholders, such as an assistant’s draft, **Put details back** fills them in inside the page. The reply shown with the AI prompt example is a written sample, not model output.
+One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Try spoken aliases or silence.
 
 ### Run Nano without installing Python
 
 1. Choose **Record my voice**. The first press downloads Nano, then asks for the microphone. Say something with made-up details, like “Ask my colleague Ahmed to call me on 050 123 4567.”
 2. Follow the live transcript while you speak. There is no 30-second cutoff. Recording ends when you choose **Stop & process**, or at ten minutes.
-3. Hushcut releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the redacted text or download the WAV. Click any word to add or undo a replacement.
+3. Hushcut releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the redacted text or download the processed WAV. Click any word to add or undo a replacement.
 
 The examples use saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the desktop editor for existing files and recordings over ten minutes.
 
