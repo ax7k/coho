@@ -9,10 +9,12 @@
 <link rel="icon" href="mark.svg?v=2">
 <header><div><strong><img src="mark.svg?v=2" width="34" alt="">hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
 <main>
-<div class="intro"><small>VOICE PROMPT EXAMPLE</small><h1>Ask AI for help. <span>Leave the names out.</span></h1>
-<p>You’re dictating an email for an AI assistant to draft. The email needs your colleague’s name and your phone number. The assistant doesn’t. It writes around placeholders, and you put the details back on your own device.</p></div>
+<div class="intro"><small>SPEECH REDACTION IN YOUR BROWSER</small><h1>Share the recording. <span>Leave the private details out.</span></h1>
+<p>Hushcut finds names, numbers and codes in speech and replaces them with a beep, an alias or silence. You get the redacted audio and the redacted text.</p></div>
+<div id="examples" class="examples" role="group" aria-label="Example recordings"><span>Examples</span></div>
 <section id="panel" hidden>
-<div class="bar title"><h2 id="title">Draft an email for me</h2><div class="actions"><small id="origin">Fictional example</small><button id="discard" hidden>Discard recording</button></div></div>
+<div class="bar title"><h2 id="title"></h2><div class="actions"><small id="origin">Fictional example</small><button id="discard" hidden>Discard recording</button></div></div>
+<p id="why" class="why"></p>
 <div id="recording" class="card">
 <div class="bar"><div><h3>Recording</h3><small id="summary"></small></div>
 <div id="hear" class="switch" role="group" aria-label="Version to play" hidden><button id="hearOriginal" aria-pressed="false">Original</button><button id="hearProcessed" aria-pressed="true">Processed</button></div></div>
@@ -21,17 +23,18 @@
 </div>
 <div class="bar tools"><label>Replace with <select id="mode"><option value="tone" selected>Beep</option><option value="voice">Spoken aliases</option><option value="silence">Silence</option></select></label>
 <div class="actions"><button id="clear" hidden>Restore all</button><button id="all" class="primary">Process audio</button></div></div>
-<div id="prompt" class="card step" hidden><div class="bar"><div><h3 id="promptTitle">1 · Send this to your assistant</h3><small id="promptNote"></small></div><button id="copy">Copy prompt</button></div><p id="text" dir="auto"></p></div>
-<div id="restore" class="card step" hidden><div class="bar"><div><h3>2 · Put the details back</h3><small id="restoreNote"></small></div><button id="copyBack" hidden>Copy result</button></div>
-<textarea id="reply" rows="6" dir="auto" placeholder="Paste the assistant’s reply here" aria-label="Assistant reply with placeholders"></textarea>
-<small id="sampleNote" hidden>Sample reply written for this example. Replace it with your assistant’s.</small>
-<p id="restored" dir="auto" hidden></p></div>
+<div id="prompt" class="card step" hidden><div class="bar"><div><h3 id="promptTitle">Redacted text</h3><small id="promptNote"></small></div><button id="copy">Copy text</button></div><p id="text" dir="auto"></p></div>
+<details id="restore" class="card step" hidden><summary>Put details back into text that uses these placeholders</summary>
+<div class="bar"><small id="restoreNote"></small><button id="copyBack" hidden>Copy result</button></div>
+<textarea id="reply" rows="6" dir="auto" placeholder="Paste text that contains placeholders such as [Person A]" aria-label="Text with placeholders"></textarea>
+<small id="sampleNote" hidden>Sample reply written for this example. Replace it with your own text.</small>
+<p id="restored" dir="auto" hidden></p></details>
 <div class="bar foot"><p id="note" role="status"></p><button id="save" class="primary save" hidden>Download WAV ↓</button></div>
 </section>
 <section id="studio">
 <div class="bar">
 <div><h1>Try it yourself</h1>
-<p>Dictate a prompt the way you’d say it to an assistant. The transcript<br class="wide"> appears as you speak. Stop to review the edits and copy the result.<br class="wide"> Your voice stays in this tab.</p></div>
+<p>Say something with a made-up name or number in it. The transcript<br class="wide"> appears as you speak. Stop to review what was replaced.<br class="wide"> Your voice stays in this tab.</p></div>
 <div class="record">
 <button id="mic" disabled><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><b id="micText">Record my voice</b></button>
 </div></div>

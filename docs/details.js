@@ -268,7 +268,7 @@ export function findDetailSuggestions(words) {
   }
 
   const cuePatterns = [
-    ["Employee ID", /\b(?:employee|staff|personnel)\s+(?:id|i\.?d\.?|number)(?: number)?\b/g, 3],
+    ["ID number", /\b(?:employee|staff|personnel|student|member|patient|national|passport)\s+(?:id|i\.?d\.?|number)(?: number)?\b/g, 3],
     ["Phone number", /\b(?:(?:phone|callback|mobile|telephone) number|(?:call|text|reach|ring|message) (?:me|him|her|us|them) (?:at|on)\b)/g, 7],
     ["Access code", /\b(?:(?:access|door|entry|security|verification|one[- ]time|unlock) code|passcode|pin(?: code)?)\b/g, 3],
     ["Account number", /\b(?:(?:account|(?:credit |debit )?card) number|social security number|ssn)\b/g, 4],

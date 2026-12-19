@@ -19,6 +19,15 @@ Thank you for your request. We can’t send the student records file to the outs
 If you have any questions, please call me on [Number A].
 
 Kind regards`;
+// Each example is a recording someone would need to pass on, and a reason the details should not go with it.
+const examples=[
+ {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',reply:sampleReply,
+  why:'The email needs your colleague’s name and your phone number. The assistant doesn’t, so it can write around placeholders.'},
+ {id:'call',label:'Support call',title:'A customer call passed to a software vendor',
+  why:'The vendor needs to hear what went wrong in the app. They don’t need the customer’s name or account number.'},
+ {id:'lecture',label:'Lecture recording',title:'A lecture posted for the whole class',
+  why:'Everyone enrolled gets the recording. The name and ID of one student with a grade appeal should not go out with it.'},
+];
 const trailing=/[.,!?؟،;:]+$/;
 
 // One recording, one card: the transcript and the waveform both show what was replaced.
@@ -119,7 +128,7 @@ function editor(demo){
  $('hearOriginal').onclick=()=>{view='original';show()};
  $('hearProcessed').onclick=()=>{view='processed';show()};
 
-function load(pcm,chunks){
+function load(pcm,chunks,example){
  let prev=-1;
  const words=chunks.map(({text,timestamp:[start,end]})=>{
   if(!text.trim()||!Number.isFinite(start+end)||start<prev||end<start||start<0||start>=pcm.length/rate)throw Error('Word timing was uncertain. Try a clearer clip.');
@@ -138,10 +147,12 @@ function load(pcm,chunks){
  source=pcm;protectedAudio=null;view='original';
  $('panel').hidden=false;
  $('discard').hidden=demo;
- if(!demo)$('title').textContent='Your recording';
+ $('title').textContent=demo?example.title:'Your recording';
+ $('why').textContent=demo?example.why:'';$('why').hidden=!demo;
  $('origin').textContent=demo?'Fictional example · Saved timings':'Nano · '+words.length+' timed words';
- $('reply').value=demo?sampleReply:'';
- $('sampleNote').hidden=!demo;
+ $('reply').value=demo&&example.reply||'';
+ $('sampleNote').hidden=!(demo&&example.reply);
+ $('restore').open=false;
  refresh()
 }
 function refresh(){
@@ -173,7 +184,7 @@ function refresh(){
  }
  $('prompt').hidden=demo&&!hidden.length;
  $('restore').hidden=!hidden.length;
- $('promptTitle').textContent=hidden.length?'1 · Send this to your assistant':'Transcript';
+ $('promptTitle').textContent=hidden.length?'Redacted text':'Transcript';
  $('promptNote').textContent=hidden.length?hidden.length+' detail'+(hidden.length===1?'':'s')+' replaced with placeholders':'Nothing replaced yet';
  restore();
  $('note').textContent=hidden.length?(pending?pending+' highlighted details still audible.':'Click a word to restore or replace it.'):
@@ -199,7 +210,7 @@ function restore(){
  out.append(reply.slice(last));
  const written=reply.trim().length>0;
  out.hidden=$('copyBack').hidden=!written;
- $('restoreNote').textContent=!written?'Paste the assistant’s reply. Placeholders are filled in on this device.':
+ $('restoreNote').textContent=!written?'For text written around the placeholders, such as a reply from an assistant. They are filled in on this device.':
   filled?filled+' placeholder'+(filled===1?'':'s')+' filled in on this device':'No known placeholders in this text';
 }
 $('reply').oninput=()=>{$('sampleNote').hidden=true;restore()};
@@ -225,7 +236,7 @@ function copier(button,from,label){
   setTimeout(()=>button.textContent=label,2200)
  };
 }
-copier($('copy'),$('text'),'Copy prompt');
+copier($('copy'),$('text'),'Copy text');
 copier($('copyBack'),$('restored'),'Copy result');
 
  function discard(){
@@ -248,7 +259,7 @@ function state(phase){
  $('cancel').hidden=!busy&&!pending;
  $('progress').hidden=!['working','loading'].includes(phase);
  $('progress').removeAttribute('value');
- $('review').inert=$('panel').inert=busy;
+ $('review').inert=$('panel').inert=$('examples').inert=busy;
 }
 function terminate(){
  serial++;ready=false;worker?.terminate();worker=null;
@@ -480,10 +491,25 @@ async function init(){
  const adapter=await navigator.gpu?.requestAdapter().catch(()=>null);
  const gpu=adapter?.features.has('shader-f16');
  $('device').value=gpu?'gpu':'cpu';$('device').options[0].disabled=!gpu;
- const [pcm,bank,index,{result}]=await Promise.all([
-  clip('prompt'),clip('aliases'),fetch('aliases.json').then(r=>r.json()),fetch('prompt.json').then(r=>r.json())
- ]);
- voices=voiceBank(bank,index);warmClip=pcm.slice(0,rate*3);
- sample.load(pcm,result.chunks);state('idle')
+ const [bank,index]=await Promise.all([clip('aliases'),fetch('aliases.json').then(r=>r.json())]);
+ voices=voiceBank(bank,index);
+ for(const example of examples){
+  example.button=document.createElement('button');
+  example.button.textContent=example.label;
+  example.button.onclick=()=>choose(example).catch(()=>status('Could not load that example. Check your connection and try again.'));
+  $('examples').append(example.button);
+ }
+ await choose(examples[0]);
+ warmClip=(await examples[0].loaded)[0].slice(0,rate*3);
+ state('idle')
+}
+let chosen;
+// Examples load on first use. A slower earlier choice never replaces a later one.
+async function choose(example){
+ chosen=example;pause();
+ for(const other of examples)other.button.setAttribute('aria-pressed',other===example);
+ example.loaded??=Promise.all([clip(example.id),fetch(example.id+'.json').then(r=>r.json())]);
+ const [pcm,{result}]=await example.loaded.catch(e=>{example.loaded=null;throw e});
+ if(chosen===example)sample.load(pcm,result.chunks,example)
 }
 init().catch(()=>status('Could not load the editor. Reload the page over HTTPS or localhost.'));

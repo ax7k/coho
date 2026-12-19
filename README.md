@@ -1,36 +1,40 @@
 <p align="center"><img src="Hushcut/v8/web/mark.svg" width="56" alt=""></p>
 <h1 align="center">Hushcut</h1>
-<p align="center"><strong>Ask AI for help. Leave the names out.</strong></p>
+<p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
 <p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
 
-Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it. In the browser you can dictate a prompt for an AI assistant, copy a version with names and phone numbers replaced by placeholders, then put the details back into the assistant’s reply on your own device.
+Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it. The browser version finds names, numbers and codes in speech, replaces them with a beep, an alias or silence, and gives you the redacted audio and the redacted text.
 
-[![A dictated email request with replaced details marked on one waveform, the prompt with placeholders and the reply with details put back](Examples/browser.png)](https://ax7k.github.io/hushcut/)
+[![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
 ### Try it in 20 seconds
 
-[Open Hushcut](https://ax7k.github.io/hushcut/) and choose **Process audio** on the fictional voice prompt. Someone is asking an AI assistant to draft an email. The email needs a colleague’s name, a second person to copy in and a phone number. The assistant doesn’t.
+[Open Hushcut](https://ax7k.github.io/hushcut/), pick an example and choose **Process audio**. Each example is a recording someone would need to pass on, with a reason the details should not go with it.
 
-- **One recording card** shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both.
-- **Send this to your assistant** shows the request with `[Person A]`, `[Person B]` and `[Number A]`.
-- **Put the details back** fills those placeholders into the reply, inside the page. The reply in the example is a written sample, not model output.
+| Example | Who gets it | What is replaced |
+| --- | --- | --- |
+| **AI prompt** | An assistant drafting an email | The colleague’s name, a second name and a phone number. The email needs them. The assistant doesn’t. |
+| **Support call** | A software vendor fixing a bug | The customer’s name and account number |
+| **Lecture recording** | The whole class | The name and ID of one student with a grade appeal |
 
-Try spoken aliases or silence, or download the processed WAV.
+One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Try spoken aliases or silence, or download the processed WAV.
+
+If text comes back written around those placeholders, such as an assistant’s draft, **Put details back** fills them in inside the page. The reply shown with the AI prompt example is a written sample, not model output.
 
 ### Run Nano without installing Python
 
-1. Choose **Record my voice**. The first press downloads Nano, then asks for the microphone. Dictate a request with made-up details, like “Draft an email to my colleague Ahmed and ask him to call me on 050 123 4567.”
+1. Choose **Record my voice**. The first press downloads Nano, then asks for the microphone. Say something with made-up details, like “Ask my colleague Ahmed to call me on 050 123 4567.”
 2. Follow the live transcript while you speak. There is no 30-second cutoff. Recording ends when you choose **Stop & process**, or at ten minutes.
-3. Hushcut releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the prompt, paste the assistant’s reply to put the details back, or download the WAV. Click any word to add or undo a replacement.
+3. Hushcut releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the redacted text or download the WAV. Click any word to add or undo a replacement.
 
-The example uses saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the desktop editor for existing files and recordings over ten minutes.
+The examples use saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the desktop editor for existing files and recordings over ten minutes.
 
 | Browser engine | Model format | Approximate first download, including runtime |
 | --- | --- | --- |
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
 
-Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 4060 Laptop GPU with WebGPU, the live transcript updated about once a second in a 41-second simulated recording. CPU mode was not timed. Automatic suggestions use local rules and can miss details. Names are suggested from a list of common given names and from cues such as “my colleague”, “Dr.” or “ask”, so an unusual name with no cue is missed. [28 test sentences](evaluation/check_names.mjs) cover the rules. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
+Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 4060 Laptop GPU with WebGPU, the live transcript updated about once a second in a 41-second simulated recording. CPU mode was not timed. Automatic suggestions use local rules and can miss details. Names are suggested from a list of common given names and from cues such as “my colleague”, “Dr.” or “ask”, so an unusual name with no cue is missed. [32 test sentences](evaluation/check_names.mjs) cover the rules. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
 

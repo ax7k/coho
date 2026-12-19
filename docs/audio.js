@@ -17,7 +17,7 @@ const beep=Float32Array.from({length:rate*.32},(_,i)=>{
 export function createAliases(){
  const categories=new Map();
  return g=>{
-  const kind=({Name:'Person','Employee ID':'Number','Phone number':'Number','Access code':'Code',
+  const kind=({Name:'Person','ID number':'Number','Phone number':'Number','Access code':'Code',
    'Account number':'Account','Email address':'Email'})[g.label]||'Detail';
   if(!categories.has(kind))categories.set(kind,new Map());
   const ids=categories.get(kind);

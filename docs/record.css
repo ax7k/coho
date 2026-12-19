@@ -65,6 +65,14 @@ footer{margin-top:24px;border-top:1px solid #e1deec;padding-top:14px;font-size:1
 .step mark{background:#d9f4ec;color:#0b604e;border-radius:6px;padding:2px 6px;font:600 .9em ui-monospace,Consolas,monospace;white-space:nowrap}
 .step textarea{display:block;width:100%;margin-top:12px;padding:12px 14px;border:1px solid #d5cfe5;border-radius:10px;background:white;color:#2b2540;font:15px/1.55 system-ui,sans-serif;resize:vertical}
 #sampleNote{display:block;margin-top:6px;font-size:13px}
+.examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
+.examples span{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#625c74;margin-right:4px}
+.examples button{border-radius:999px;padding:8px 16px}
+.examples button[aria-pressed=true],.examples button[aria-pressed=true]:hover:enabled{background:#5936c8;color:white;border-color:transparent}
+#panel .title{margin:18px 0 4px}.why{font-size:15px;margin-bottom:14px;max-width:72ch}
+details.step summary{cursor:pointer;font-weight:650;font-size:15px;color:#473379}
+details.step[open] summary{margin-bottom:10px}
+details.step .bar{align-items:center}details.step .bar small{flex:1}
 #restored{white-space:pre-wrap;background:white;border:1px solid #c5e6dc;border-radius:10px;padding:14px 16px;margin-top:12px}
 #restored mark{font:600 1em system-ui,sans-serif;white-space:normal}
 @media(max-width:760px){.intro h1{font-size:30px}.intro p{font-size:15px}#studio h1{font-size:26px}}

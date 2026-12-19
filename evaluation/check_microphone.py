@@ -51,6 +51,9 @@ with sync_playwright() as w:
     expect(l('#panel')).to_be_visible(timeout=20000)
     assert p.evaluate("document.querySelector('#panel').getBoundingClientRect().top < document.querySelector('#studio').getBoundingClientRect().top")
     assert l('#mode').input_value() == 'tone'
+    assert l('#examples button').all_text_contents() == ['AI prompt', 'Support call', 'Lecture recording']
+    expect(l('#examples button').first).to_have_attribute('aria-pressed', 'true')
+    expect(l('#title')).to_have_text('A request dictated to an AI assistant')
     found = l('#recording .tag').all_text_contents()
     print('example details:', found, flush=True)
     assert found == ['Omar Hassan.', 'Sarah Khan', '050-123-4567.'], found
@@ -76,7 +79,11 @@ with sync_playwright() as w:
     expect(l('#copy')).to_contain_text('Copied')
     assert p.evaluate('navigator.clipboard.readText()') == text.strip()
 
-    # The sample reply gets its placeholders filled in on the page.
+    # Putting details back is an optional extra: closed until asked for, then filled in on the page.
+    expect(l('#restore')).to_be_visible()
+    assert l('#restore').get_attribute('open') is None, 'the restore tool should start closed'
+    expect(l('#reply')).to_be_hidden()
+    l('#restore summary').click()
     restored = l('#restored').inner_text()
     print('details put back:', ' / '.join(line for line in restored.splitlines() if line.strip()), flush=True)
     for detail in ['Dear Omar Hassan,', 'Dr. Sarah Khan', 'call me on 050-123-4567.']:
@@ -111,6 +118,34 @@ with sync_playwright() as w:
     l('#clear').click()
     for part in ['#prompt', '#restore', '#hear']:
         expect(l(part)).to_be_hidden()
+
+    # The other examples are different recordings with different details.
+    for label, title, details, placeholders in [
+        ('Support call', 'A customer call passed to a software vendor', ['Fatima Ali,', '5521-8890.'], ['[Person A],', '[Account A].']),
+        ('Lecture recording', 'A lecture posted for the whole class', ['Ahmed Ibrahim,', '2023-1547,'], ['[Person A],', '[Number A],']),
+    ]:
+        l('#examples button', has_text=label).click()
+        expect(l('#title')).to_have_text(title)
+        assert l('#recording .tag').all_text_contents() == details, l('#recording .tag').all_text_contents()
+        expect(l('#prompt')).to_be_hidden()
+        l('#all').click()
+        text = l('#text').inner_text()
+        print(label + ':', text, flush=True)
+        for detail in details:
+            assert detail.strip('.,') not in text, detail
+        for placeholder in placeholders:
+            assert placeholder in text, placeholder
+        expect(l('#reply')).to_be_hidden()
+        l('#play').click()
+        p.wait_for_timeout(500)
+        assert l('#sound').evaluate('a=>a.currentTime') > 0
+        with p.expect_download() as dl:
+            l('#save').click()
+        dl.value.save_as(str(out / (label.split()[0].lower() + '-tone.wav')))
+        p.screenshot(path=str(out / (label.split()[0].lower() + '.png')), full_page=True)
+    l('#examples button', has_text='AI prompt').click()
+    expect(l('#title')).to_have_text('A request dictated to an AI assistant')
+    expect(l('#hear')).to_be_hidden()
     l('#all').click()
     p.set_viewport_size({'width': 360, 'height': 830})
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'page scrolls sideways on a phone'
@@ -164,6 +199,7 @@ with sync_playwright() as w:
     p.screenshot(path=str(out / 'recording.png'), full_page=True)
     l('#my-copy').click()
     assert p.evaluate('navigator.clipboard.readText()') == mine.strip()
+    l('#my-restore summary').click()
     l('#my-reply').fill('Dear [Person A], please call [Number A].')
     assert l('#my-restored').inner_text() == 'Dear Omar Hassan, please call 050-123-4567.'
 
