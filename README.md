@@ -1,17 +1,30 @@
 <p align="center"><img src="Hushcut/v8/web/mark.svg" width="56" alt=""></p>
 <h1 align="center">Hushcut</h1>
 <p align="center"><strong>Share the delivery instructions. Keep the door code private.</strong></p>
-<p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Try the voicemail demo</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
+<p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
 
 Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it.
 
-[![Hushcut with three muted spans, a transcript and exact start and end times](Examples/editor.png)](https://ax7k.github.io/hushcut/)
+[![Hushcut with spoken placeholders for a name, phone number and code](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
 ### Try it in 20 seconds
 
-[Play a fictional voicemail](https://ax7k.github.io/hushcut/). Mute the name, phone number and access code, then listen for where the package goes. The browser demo uses precomputed word timings and changes the audio locally. You can also open `docs/index.html` offline.
+[Open Hushcut](https://ax7k.github.io/hushcut/), choose **Hide suggestions**, then press Play. Hear “name withheld” in place of the name. Switch between **Original** and **Protected**. Download the protected WAV, switch to a soft chime or choose silence to preserve the recording length.
 
-### What happens to a recording?
+### Run Nano without installing Python
+
+Choose **Open audio** for a clip up to 30 seconds and 15 MB, or **Transcribe sample** to test the model. The starter voicemail uses saved word timings so you can try editing immediately. Live inference runs in a browser worker on your device. Audio stays in the tab. The browser fetches public model files from Hugging Face on first use and may cache them.
+
+| Browser engine | Model format | Approximate first download, including runtime |
+| --- | --- | --- |
+| WebGPU with shader-f16 | Q4F16 | 405 MB |
+| CPU via WebAssembly | Q4 | 580 MB |
+
+Tested in desktop Edge. Memory requirements exceed the download size. Both paths returned timed words for the fictional voicemail. Automatic suggestions use local rules and can miss details. Click any other word to redact it. Spoken replacements are English. They and the chime shorten or extend the audio. The browser exports 24 kHz mono WAV.
+
+[Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
+
+### How the desktop editor works
 
 1. **Transcribe locally.** [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) (450M parameters) returns word timings. The editor splits longer recordings near quiet passages and can retry a failed section.
 2. **Review the sound.** Search for repeated phrases, adjust individual boundaries and switch between original and protected playback. Suggestions can miss words. Listen on both sides of every cut.
@@ -36,7 +49,7 @@ cd hushcut
 
 The installer downloads about 920 MB of model files plus the Python environment. After setup, inference stays on the machine. The editor supports up to 15 minutes of audio or 3 minutes of H.264/AAC MP4.
 
-### How I tested the export
+### How I tested the desktop export
 
 On an RTX 4060 Laptop GPU, I repeated one synthetic voicemail 45 times over 15 minutes. The test opened the resulting WAV, checked its SHA-256 against the receipt and read the PCM samples in every listed range. **All 135 selected intervals were silent.** This measures export behavior on repeated audio. It cannot predict recognition accuracy on unfamiliar voices.
 
