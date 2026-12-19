@@ -3,19 +3,19 @@
 <p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
 <p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
 
-Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it. The browser version finds names, numbers and codes in speech, replaces them with a beep, an alias or silence, and gives you the redacted audio and the redacted text.
+Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it. The browser version finds names, numbers, codes and swear words in speech, replaces them with a beep, an alias or silence, and gives you the redacted audio and the redacted text.
 
 [![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
 ### Try it in 20 seconds
 
-[Open Hushcut](https://ax7k.github.io/hushcut/), pick an example and choose **Process audio**. Each example is a recording someone would need to pass on, with a reason the details should not go with it.
+[Open Hushcut](https://ax7k.github.io/hushcut/), pick an example and choose **Process audio**. In each one the words were said for a reason, and the next audience has no use for them.
 
 | Example | Who gets it | What is replaced |
 | --- | --- | --- |
 | **AI prompt** | An assistant drafting an email | The colleague’s name, a second name and a phone number. The email needs them. The assistant doesn’t. |
-| **Support call** | A software vendor fixing a bug | The customer’s name and account number |
-| **Lecture recording** | The whole class | The name and ID of one student with a grade appeal |
+| **Podcast clip** | Listeners, once it is published | Three swear words. They are blurred on screen from the start and bleeped in the audio. |
+| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number. The agent needed them to verify her. Trainees don’t. |
 
 One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Try spoken aliases or silence, or download the processed WAV.
 
@@ -34,7 +34,7 @@ The examples use saved timings. Microphone recordings use live inference in a br
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
 
-Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 4060 Laptop GPU with WebGPU, the live transcript updated about once a second in a 41-second simulated recording. CPU mode was not timed. Automatic suggestions use local rules and can miss details. Names are suggested from a list of common given names and from cues such as “my colleague”, “Dr.” or “ask”, so an unusual name with no cue is missed. [32 test sentences](evaluation/check_names.mjs) cover the rules. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
+Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 4060 Laptop GPU with WebGPU, the live transcript updated about once a second in a 41-second simulated recording. CPU mode was not timed. Automatic suggestions use local rules and can miss details. Names are suggested from a list of common given names and from cues such as “my colleague”, “Dr.” or “ask”, so an unusual name with no cue is missed. Swear words come from a fixed English list and are always bleeped, never voiced. [36 test sentences](evaluation/check_names.mjs) cover the rules. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
 

@@ -51,7 +51,7 @@ with sync_playwright() as w:
     expect(l('#panel')).to_be_visible(timeout=20000)
     assert p.evaluate("document.querySelector('#panel').getBoundingClientRect().top < document.querySelector('#studio').getBoundingClientRect().top")
     assert l('#mode').input_value() == 'tone'
-    assert l('#examples button').all_text_contents() == ['AI prompt', 'Support call', 'Lecture recording']
+    assert l('#examples button').all_text_contents() == ['AI prompt', 'Podcast clip', 'Training call']
     expect(l('#examples button').first).to_have_attribute('aria-pressed', 'true')
     expect(l('#title')).to_have_text('A request dictated to an AI assistant')
     found = l('#recording .tag').all_text_contents()
@@ -120,14 +120,22 @@ with sync_playwright() as w:
         expect(l(part)).to_be_hidden()
 
     # The other examples are different recordings with different details.
+    blurred = "els => els.length && els.every(el => getComputedStyle(el).filter.includes('blur'))"
     for label, title, details, placeholders in [
-        ('Support call', 'A customer call passed to a software vendor', ['Fatima Ali,', '5521-8890.'], ['[Person A],', '[Account A].']),
-        ('Lecture recording', 'A lecture posted for the whole class', ['Ahmed Ibrahim,', '2023-1547,'], ['[Person A],', '[Number A],']),
+        ('Podcast clip', 'A podcast clip before it is published', ['shit.', 'damn', 'crap.'], ['[bleep].', 'a [bleep] feature']),
+        ('Training call', 'A call kept as a training example', ['Fatima Ali,', '050-765-4321.'], ['[Person A],', '[Number A].']),
     ]:
+        swearing = label == 'Podcast clip'
         l('#examples button', has_text=label).click()
         expect(l('#title')).to_have_text(title)
         assert l('#recording .tag').all_text_contents() == details, l('#recording .tag').all_text_contents()
         expect(l('#prompt')).to_be_hidden()
+        if swearing:
+            # Swear words are blurred on screen before anything is processed.
+            expect(l('#summary')).to_have_text('3 swear words detected')
+            assert l('#recording .veil').count() == 3 and l('#recording .veil').evaluate_all(blurred)
+        else:
+            assert l('#recording .veil').count() == 0
         l('#all').click()
         text = l('#text').inner_text()
         print(label + ':', text, flush=True)
@@ -135,6 +143,15 @@ with sync_playwright() as w:
             assert detail.strip('.,') not in text, detail
         for placeholder in placeholders:
             assert placeholder in text, placeholder
+        if swearing:
+            # They stay blurred after processing, are bleeped in every mode, and have nothing to put back.
+            assert l('#recording .done s.veil').count() == 3 and l('#recording .veil').evaluate_all(blurred)
+            l('#mode').select_option('voice')
+            assert l('#recording .done b').all_text_contents() == ['Beep', 'Beep', 'Beep']
+            l('#mode').select_option('tone')
+            expect(l('#restore')).to_be_hidden()
+        else:
+            expect(l('#restore')).to_be_visible()
         expect(l('#reply')).to_be_hidden()
         l('#play').click()
         p.wait_for_timeout(500)

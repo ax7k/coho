@@ -17,6 +17,8 @@ const beep=Float32Array.from({length:rate*.32},(_,i)=>{
 export function createAliases(){
  const categories=new Map();
  return g=>{
+  // A swear word needs no identity. Every one is the same bleep.
+  if(g.label==='Profanity')return 'bleep';
   const kind=({Name:'Person','ID number':'Number','Phone number':'Number','Access code':'Code',
    'Account number':'Account','Email address':'Email'})[g.label]||'Detail';
   if(!categories.has(kind))categories.set(kind,new Map());
@@ -73,7 +75,7 @@ export function render(input,groups,mode,voices){
   keep(start);
   const at=length;
   if(mode==='silence')push(new Float32Array(end-start));
-  else if(mode==='tone')push(beep);
+  else if(mode==='tone'||g.label==='Profanity')push(beep);
   else push(voices(g.alias));
   marks.push({g,start:at/rate,end:length/rate,shift:(length-end)/rate});
   offset=end;

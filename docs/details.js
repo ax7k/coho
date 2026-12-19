@@ -57,6 +57,12 @@ human resources data governance information technology student affairs academic 
 the this that these those he she we they it you my our his her their your and but or so if when then also please thanks
 hello hi dear regards can could should would will what which who how why where is are was were do does did have has had`.split(/\s+/)]);
 
+// English swear words to bleep. Words with an everyday meaning (hell, bloody, cock) are left out.
+const PROFANITY = new Set(`fuck fucks fucked fucking fucker fuckers motherfucker motherfucking shit shits shitty shitting
+bullshit horseshit crap crappy bullcrap damn damned dammit goddamn goddamned bitch bitches bitching bastard bastards
+ass asses asshole assholes arse arsehole arseholes jackass dumbass piss pissed pissing dick dicks dickhead prick pricks
+bollocks wanker wankers twat twats cunt cunts slut sluts whore whores douche douchebag wtf`.split(/\s+/));
+
 const bare = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "");
 const endsClause = (word) => /[.,!?;:،؛؟]["')\]]*$/.test(word);
 
@@ -317,6 +323,11 @@ export function findDetailSuggestions(words) {
   detect("Phone number", /(?<![\p{L}\d])\+[1-9]\d{0,2}(?:[ ()\u00a0.،–-]*\d){6,13}(?!\d)/dgu);
   detect("Phone number", /(?<![\p{L}\d])(?:1[ .،–-]+)?\(?[2-9]\d{2}\)?[ .،–-]*[2-9]\d{2}[ .،–-]*\d{4}(?![\p{L}\d])/dgu);
   detect("Phone number", /(?<![\p{L}\d])(?:05\d[ .،–-]+\d{3}[ .،–-]+\d{4}|05\d{8}|01[0125]\d[ .،–-]+\d{3}[ .،–-]+\d{4}|07\d{3}[ .،–-]+\d{6})(?![\p{L}\d])/dgu);
+  // Swear words, including forms a transcriber has already masked such as "f***" or "s**t".
+  words.forEach(({ word }, i) => {
+    const masked = /^\p{L}+[*#]{2,}\p{L}*$/u.test(word.replace(/[.,!?;:]+$/, ""));
+    if (masked || PROFANITY.has(bare(word).toLowerCase())) add("Profanity", [raw.offsets[i], raw.offsets[i] + raw.lengths[i]], raw);
+  });
   // Once a name has been introduced, flag later standalone mentions as well.
   // A repeat must be capitalised unless it is a listed given name, so "Mark" does not flag every "mark".
   for(const person of results.filter(r=>r.label==='Name')){

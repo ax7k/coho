@@ -40,6 +40,8 @@ input[type=range]{opacity:0;cursor:pointer}.clock{font-variant-numeric:tabular-n
 .words .done b{font-weight:650}
 .words .done:hover:enabled{background:#bdecdc}
 .words .done.active{box-shadow:0 0 0 2px #12826d}
+.veil{display:inline-block;filter:blur(5px);transition:filter .15s}
+.words button:hover .veil,.words button:focus-visible .veil,#draft .veil:hover{filter:none}
 .switch{display:flex;flex:none;background:white;border:1px solid #d5cfe5;border-radius:10px;overflow:hidden}
 .switch button{border:0;border-radius:0;padding:7px 13px;font-size:13px;background:transparent;color:#625c74}
 .switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover:enabled{background:#5936c8;color:white}

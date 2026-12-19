@@ -19,15 +19,21 @@ Thank you for your request. We can’t send the student records file to the outs
 If you have any questions, please call me on [Number A].
 
 Kind regards`;
-// Each example is a recording someone would need to pass on, and a reason the details should not go with it.
+// Each example has to hold up: the words were said for a reason, and the next audience has no use for them.
 const examples=[
  {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',reply:sampleReply,
   why:'The email needs your colleague’s name and your phone number. The assistant doesn’t, so it can write around placeholders.'},
- {id:'call',label:'Support call',title:'A customer call passed to a software vendor',
-  why:'The vendor needs to hear what went wrong in the app. They don’t need the customer’s name or account number.'},
- {id:'lecture',label:'Lecture recording',title:'A lecture posted for the whole class',
-  why:'Everyone enrolled gets the recording. The name and ID of one student with a grade appeal should not go out with it.'},
+ {id:'podcast',label:'Podcast clip',title:'A podcast clip before it is published',
+  why:'The story is worth publishing. The swearing isn’t, so those words stay blurred here and are bleeped in the audio.'},
+ {id:'call',label:'Training call',title:'A call kept as a training example',
+  why:'The agent needed the caller’s name and number to verify her before opening the account. New agents learning how a refund is handled don’t.'},
 ];
+const plural=(n,word)=>n+' '+word+(n===1?'':'s');
+// "2 details and 3 swear words"
+function tally(list){
+ const swears=list.filter(g=>g.label==='Profanity').length,details=list.length-swears;
+ return [details&&plural(details,'detail'),swears&&plural(swears,'swear word')].filter(Boolean).join(' and ');
+}
 const trailing=/[.,!?؟،;:]+$/;
 
 // One recording, one card: the transcript and the waveform both show what was replaced.
@@ -99,11 +105,20 @@ function editor(demo){
   for(const g of groups){
    const m=byGroup.get(g),button=document.createElement('button');
    const state=m?'done':g.suggested?'found':'';
+   // Swear words stay blurred on screen whether or not the audio has been processed.
+   const curse=g.label==='Profanity',end=g.text.match(trailing)?.[0]||'';
    if(m){
     const was=document.createElement('s'),now=document.createElement('b');
-    was.textContent=g.text.replace(trailing,'');now.textContent=sounded||g.alias;
-    button.append(was,now,g.text.match(trailing)?.[0]||'');
-    button.setAttribute('aria-label',was.textContent+', replaced with '+now.textContent);
+    was.textContent=g.text.replace(trailing,'');
+    now.textContent=curse&&$('mode').value!=='silence'?'Beep':sounded||g.alias;
+    if(curse)was.className='veil';
+    button.append(was,now,end);
+    button.setAttribute('aria-label',(curse?'Swear word':was.textContent)+', replaced with '+now.textContent);
+   }else if(curse){
+    const word=document.createElement('span');
+    word.className='veil';word.textContent=g.text.replace(trailing,'');
+    button.append(word,end);
+    button.setAttribute('aria-label','Swear word, blurred');
    }else button.textContent=g.text;
    if(state)button.classList.add('tag',state);
    button.setAttribute('aria-pressed',g.hidden);
@@ -168,8 +183,10 @@ function refresh(){
  $('clear').hidden=$('save').hidden=!hidden.length;
  $('all').hidden=!pending;
  $('all').textContent=hidden.length?'Process remaining ('+pending+')':'Process audio';
- const sounded=({tone:'a beep',voice:'spoken aliases',silence:'silence'})[$('mode').value];
- $('summary').textContent=(suggested.length?suggested.length+' detail'+(suggested.length===1?'':'s')+' detected':'No automatic matches')
+ // Swear words are always bleeped, so spoken aliases only apply when something else is replaced too.
+ const mode=$('mode').value,bleeped=mode==='tone'||hidden.every(g=>g.label==='Profanity');
+ const sounded=mode==='silence'?'silence':bleeped?'a beep':'spoken aliases';
+ $('summary').textContent=(suggested.length?tally(suggested)+' detected':'No automatic matches')
   +(hidden.length?' · '+hidden.length+' replaced with '+sounded:'');
  show();
  // The same edit as text: placeholders stand in for each replaced detail.
@@ -183,12 +200,13 @@ function refresh(){
   }else text.append(g.text+' ');
  }
  $('prompt').hidden=demo&&!hidden.length;
- $('restore').hidden=!hidden.length;
+ // A bleep has nothing to put back. The restore tool is for names and numbers.
+ $('restore').hidden=!hidden.some(g=>g.label!=='Profanity');
  $('promptTitle').textContent=hidden.length?'Redacted text':'Transcript';
- $('promptNote').textContent=hidden.length?hidden.length+' detail'+(hidden.length===1?'':'s')+' replaced with placeholders':'Nothing replaced yet';
+ $('promptNote').textContent=hidden.length?tally(hidden)+' replaced with placeholders':'Nothing replaced yet';
  restore();
- $('note').textContent=hidden.length?(pending?pending+' highlighted details still audible.':'Click a word to restore or replace it.'):
- pending?'Process the highlighted details or click individual words.':'Click any words you want to replace.';
+ $('note').textContent=hidden.length?(pending?plural(pending,'highlighted word')+' still audible.':'Click a word to restore or replace it.'):
+ pending?'Process the highlighted words or click individual words.':'Click any words you want to replace.';
 }
 // Fills placeholders in the assistant's reply from the details kept in this tab.
 function restore(){
@@ -353,6 +371,7 @@ function display(chunks){
   if(hit){
    const mark=document.createElement('mark');
    mark.textContent=words.slice(i,hit.endIndex+1).map(w=>w.word).join(' ');
+   mark.classList.toggle('veil',hit.label==='Profanity');
    draft.append(mark,' ');i=hit.endIndex;
   }else draft.append(words[i].word+' ')
  }
