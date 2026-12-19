@@ -25,14 +25,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 18831), functools.partial(Quiet, directory=str(docs)))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(docs)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-url = 'https://ax7k.github.io/hushcut/' if 'live' in sys.argv else 'http://127.0.0.1:18831/'
+url = 'https://ax7k.github.io/hushcut/' if 'live' in sys.argv else f'http://127.0.0.1:{srv.server_port}/'
 fake = (docs / 'prompt.wav').resolve()
 with sync_playwright() as w:
     c = w.chromium.launch_persistent_context(
         profile, channel='msedge', headless=True, viewport={'width': 1280, 'height': 1250}, accept_downloads=True,
-        args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-file-for-fake-audio-capture=' + str(fake)])
+        args=['--disable-audio-output', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-file-for-fake-audio-capture=' + str(fake)])
     c.grant_permissions(['clipboard-read', 'clipboard-write'])
     p = c.new_page()
     errors = []
@@ -83,15 +83,22 @@ with sync_playwright() as w:
     expect(l('#save')).to_be_hidden()
 
     # Both versions play from the same player, one at a time.
+    def assert_playing():
+        # Audio output may initialize asynchronously on a cold browser.
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            if l('#sound').evaluate('a => !a.paused && a.currentTime > 0'):
+                return
+            p.wait_for_timeout(100)
+        raise AssertionError(l('#sound').evaluate('a => [a.readyState, a.paused, a.error?.message]'))
+
     shorter = l('#clock').inner_text()
     l('#play').click()
-    p.wait_for_timeout(600)
-    assert l('#sound').evaluate('a=>a.currentTime') > 0
+    assert_playing()
     l('#hearOriginal').click()
     assert l('#sound').evaluate('a=>a.paused') and l('#clock').inner_text() != shorter
     l('#play').click()
-    p.wait_for_timeout(600)
-    assert l('#sound').evaluate('a=>a.currentTime') > 0
+    assert_playing()
     l('#hearProcessed').click()
     l('#mode').select_option('voice')
     assert '[Person A]' in l('#text').inner_text() and l('#recording .done b').first.inner_text() == 'Person A'
@@ -134,8 +141,7 @@ with sync_playwright() as w:
             l('#mode').select_option('tone')
         expect(l('#save')).to_be_hidden()
         l('#play').click()
-        p.wait_for_timeout(500)
-        assert l('#sound').evaluate('a=>a.currentTime') > 0
+        assert_playing()
         p.screenshot(path=str(out / (label.split()[0].lower() + '.png')), full_page=True)
     l('#examples button', has_text='AI prompt').click()
     expect(l('#title')).to_have_text('A request dictated to an AI assistant')
@@ -203,6 +209,10 @@ with sync_playwright() as w:
     # 5. Discard, cancel and a blocked microphone all leave the page usable with nothing kept.
     l('#my-discard').click()
     expect(l('#my-panel')).to_be_hidden()
+    print('discard lengths',l('#my-text').evaluate('a=>a.textContent.length'),l('#my-words').evaluate('a=>a.textContent.length'),flush=True)
+    expect(l('#my-text')).to_be_empty()
+    expect(l('#my-words')).to_be_empty()
+    assert not l('#my-sound').get_attribute('src')
     expect(l('#panel')).to_be_visible()
     l('#mic').click()
     expect(l('#micText')).to_contain_text('Stop', timeout=60000)

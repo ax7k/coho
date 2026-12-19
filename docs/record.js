@@ -220,6 +220,8 @@ copier($('copy'),$('text'),'Copy text');
 
  function discard(){
   silence();copy.replaceChildren();items=[];groups=[];source=protectedAudio=aliasFor=null;
+  $('text').replaceChildren();
+  wave.getContext('2d').clearRect(0,0,wave.width,wave.height);
   panel.hidden=true;
  }
  $('discard').onclick=()=>{discard();pending=null;status('Recording discarded.');state('idle')};
