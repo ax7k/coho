@@ -8,6 +8,90 @@ const NUMBER_WORDS = new Set([
   "ستون", "سبعون", "ثمانون", "تسعون",
 ]);
 
+// Common given names. Words that are also everyday English (will, mark, may, dean, said) are left out
+// so plain sentences are not flagged. The cue rules in findNames still catch those names in context.
+const GIVEN = new Set(`ahmed ahmad mohamed mohammed mohammad muhammad mohamad mahmoud mahmood mustafa mostafa omar umar
+othman osman ali hassan hasan hussein hussain husain khalid khaled abdullah abdulla abdulaziz abdulrahman abdelrahman abdul
+ibrahim ismail yousef yusuf youssef yousif yaqoub hamad hamed hamid hamza hani hadi hazem hisham faisal faysal fahad fahd
+saeed saud sultan salem salim saleh salman sami samir tariq tarek talal waleed walid yasser yasir zayed zaid ziad nasser
+nasir nabil nader naser majid majed mansour mansoor marwan mazen rashid rashed rami ramy rayan karim kareem jamal jaber
+jassim bilal bassam anas amir ameer amr adel adil adnan ayman aymen essa issa eissa imran irfan khalifa mubarak obaid saif
+suhail sohail tamer wael yahya younes younis zakaria fatima fatma fatimah aisha aysha ayesha maryam mariam noura nora noor
+nour huda hind hessa hamda latifa layla leila laila lina lama lamia maha mona muna reem rima rana rania raghad sara sarah
+salma samira sana shamma amal amina amna asma aya dana dina eman iman farah ghada hala hana hanan haya heba hiba jawaher
+khadija khawla lubna maitha mahra meera mira nada nadia najla nawal rawan ruba sahar salama shahd suha wafa yasmin yasmine
+yasmeen zainab zeinab zahra zeina raj rahul rohit rohan ravi vijay vikram arjun anil amit ajay sanjay suresh ramesh rajesh
+mahesh dinesh ganesh deepak ashok arun karthik naveen nikhil pradeep prakash sachin sandeep sunil varun vivek priya pooja
+neha anjali divya kavita lakshmi meena nisha rekha shreya sneha sunita swati aditi ananya ishaan aarav kabir farhan faizan
+usman asad arslan junaid kashif nadeem naveed rizwan saad shahid tahir waqas zeeshan zubair hira maham mehwish sadia sidra
+zara james john robert michael david william richard joseph thomas charles christopher daniel matthew anthony stephen steven
+andrew joshua kevin brian george edward ronald timothy jason jeffrey ryan jacob nicholas eric jonathan justin scott brandon
+benjamin samuel gregory alexander patrick jack dennis tyler aaron jose adam henry nathan douglas zachary peter kyle walter
+ethan jeremy keith roger noah gerald carl sean arthur lawrence jesse dylan bryan joe bruce albert gabriel logan alan juan
+wayne roy ralph vincent russell elijah louis philip liam oliver lucas mary patricia jennifer linda elizabeth barbara susan
+jessica karen nancy lisa betty margaret sandra ashley kimberly emily donna michelle amanda melissa deborah stephanie rebecca
+sharon laura cynthia kathleen amy angela anna brenda pamela emma nicole helen samantha katherine christine rachel carolyn
+janet catherine maria heather diane ruth julie olivia joyce victoria kelly lauren christina joan evelyn judith megan andrea
+hannah jacqueline martha gloria teresa ann kathryn janice jean abigail alice julia judy sophia isabella mia charlotte amelia
+ella chloe mike steve dave tom tim jim bob sam ben dan alex chris matt tony andy kate katie jen jenny liz meg tina`.split(/\s+/));
+const NAME_TITLES = new Set(["mr", "mrs", "ms", "miss", "mister", "dr", "doctor", "prof", "professor", "eng", "sheikh", "sheikha", "sir", "madam"]);
+const NAME_ROLES = new Set(`colleague coworker co-worker teammate employee manager boss supervisor director friend student
+client customer patient intern assistant brother sister wife husband son daughter cousin uncle aunt neighbor neighbour
+landlord tenant teacher lecturer instructor analyst engineer officer applicant candidate contact`.split(/\s+/));
+const NAME_VERBS = new Set(`ask asked tell told met meet email emailed message messaged text texted thank thanked cc call called
+contact contacted remind reminded inform informed notify notified invite invited`.split(/\s+/));
+const NAME_PARTICLES = new Set(["al", "el", "bin", "ibn", "bint", "abu", "abd", "van", "von", "de", "del", "da", "di", "la", "le"]);
+// A capitalised word next to one of these is a place or an organisation, not a person.
+const ORG_WORDS = new Set(`university college school hospital clinic street road avenue bridge company department committee
+office ministry bank mall airport mosque center centre institute foundation academy tower towers group council authority
+team policy award prize stadium park city island`.split(/\s+/));
+// Capitalised words that are not personal names.
+const NOT_NAMES = new Set([...ORG_WORDS, ...`i monday tuesday wednesday thursday friday saturday sunday january february march
+april may june july august september october november december english arabic french urdu hindi spanish german chinese
+hr it ai id finance legal admin procurement marketing sales support security compliance audit operations management
+microsoft google apple amazon openai anthropic cohere chatgpt claude gemini copilot excel word powerpoint outlook teams
+sharepoint onedrive slack zoom whatsapp linkedin github python windows android iphone dubai abu dhabi sharjah ajman uae
+emirates saudi arabia riyadh qatar doha kuwait bahrain oman egypt cairo india pakistan uk usa america london paris europe
+asia africa canada china japan new york united states kingdom burj ramadan eid christmas god inshallah ok okay yes no
+human resources data governance information technology student affairs academic quality assurance customer service
+the this that these those he she we they it you my our his her their your and but or so if when then also please thanks
+hello hi dear regards can could should would will what which who how why where is are was were do does did have has had`.split(/\s+/)]);
+
+const bare = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "");
+const endsClause = (word) => /[.,!?;:،؛؟]["')\]]*$/.test(word);
+
+// Returns [startIndex, endIndex] word ranges that look like personal names.
+function findNames(words) {
+  const key = words.map(({ word }) => bare(word).toLowerCase());
+  // Capitalised, more than one letter and not an acronym such as HR or ID.
+  const cap = words.map(({ word }) => /^\p{Lu}[\p{L}’'-]*\p{Ll}[\p{L}’'-]*$/u.test(bare(word)));
+  const candidate = (i) => i < words.length && cap[i] && !NOT_NAMES.has(key[i]) && !NAME_TITLES.has(key[i]);
+  const joined = (i) => i >= 0 && i + 1 < words.length && !endsClause(words[i].word) && samePassage(words, i, i + 1);
+  const spans = [];
+  for (let i = 0; i < words.length; i++) {
+    const before = i > 0 && samePassage(words, i - 1, i) ? key[i - 1] : "";
+    const direct = i > 0 && !endsClause(words[i - 1].word);
+    const afterRole = NAME_ROLES.has(before) && !/[.!?;:؛؟]["')\]]*$/.test(words[i - 1].word);
+    const named = (before === "named" || before === "called") && direct && NAME_ROLES.has(key[i - 2]);
+    const listed = GIVEN.has(key[i]) && (cap[i] || key[i].length > 3);
+    const cued = candidate(i) && (NAME_TITLES.has(before) || afterRole || named
+      || (NAME_VERBS.has(before) && direct)
+      || ((before === "with" || before === "from") && direct && joined(i) && candidate(i + 1)));
+    if (!listed && !cued) continue;
+    let end = i;
+    while (end - i < 5 && joined(end)) {
+      if (candidate(end + 1) || (listed && !cap[i] && GIVEN.has(key[end + 1]))) end++;
+      else if (NAME_PARTICLES.has(key[end + 1]) && joined(end + 1) && candidate(end + 2)) end += 2;
+      else break;
+    }
+    const next = joined(end) ? key[end + 1] : "";
+    if (ORG_WORDS.has(next) || before === "burj") { i = end; continue; }
+    spans.push([i, end]);
+    i = end;
+  }
+  return spans;
+}
+
 export function normalizeDigits(text) {
   return text.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) - (digit <= "٩" ? 0x660 : 0x6f0)));
 }
@@ -168,7 +252,15 @@ export function findDetailSuggestions(words) {
 
   detect("Email address", /\b[a-z0-9._%+-]+\s*@\s*[a-z0-9-]+(?:\.[a-z0-9-]+)*\s*\.\s*[a-z]{2,24}\b/dg);
   detect("Email address", /(?:\b(?:e-?mail(?: address)?)(?:\s+is)?|بريدي(?: الالكتروني)?|البريد الالكتروني)(?:\s+هو)?\s*[:،,-]?\s*([a-z0-9._%+-]+(?:\s+(?:dot|نقطة|دوت)\s+[a-z0-9._%+-]+)*\s+(?:at|ات|على)\s+[a-z0-9-]+(?:\s+(?:dot|نقطة|دوت)\s+[a-z0-9-]+)*\s+(?:dot|نقطة|دوت)\s+[a-z]{2,24}\b)/dgu, 1);
+  for (const [first, last] of findNames(words)) add("Name", [raw.offsets[first], raw.offsets[last] + raw.lengths[last]], raw);
   detect("Name", /\b(?:[Tt]his is|[Mm]y name is|[Ii][’']m|[Ii] am)\s+([\p{Lu}][\p{L}’'-]+(?:\s+[\p{Lu}][\p{L}’'-]+){1,2})/dgu, 1, raw);
+
+  // A name cue can identify a single given name, even with lower-case ASR output.
+  const cueName=/\b(?:(?:[Mm]y|[Yy]our|[Hh]is|[Hh]er|[Tt]heir|[Ww]hose|[Tt]he employee['’]s|the colleague['’]s)\s+name\s+(?:is|was)|(?:colleague|coworker|co-worker|employee|manager|client)\s+(?:called|named))[\s,:-]+(\p{L}[\p{L}’'-]*(?:\s+\p{Lu}[\p{L}’'-]+){0,2})/dgu;
+  for(const match of raw.text.matchAll(cueName)){
+    if(!/^(unknown|private|missing|not|on|in|the|a|an|unavailable|redacted)\b/i.test(match[1]))add('Name',match.indices[1],raw);
+  }
+  detect('Name',/(?:^|\s)(?:اسمي|اسمه|اسمها|زميلي|زميلتي)\s+([\p{Script=Arabic}]{2,})/dgu,1);
 
   const notArabicName = new Set(["اتصل", "اريد", "عندي", "ارسل", "من", "اليوم", "بخصوص", "معكم", "معك", "اتحدث", "هنا", "في", "اعمل", "استطيع", "ساكون", "طالب", "موظف", "مسؤول"]);
   for (const match of normalized.text.matchAll(/(?:^|[^\p{L}])(?:اسمي|معكم|معك|انا)\s+((?:عبد\s+)?[\p{Script=Arabic}]+\s+[\p{Script=Arabic}]+)/dgu)) {
@@ -176,6 +268,7 @@ export function findDetailSuggestions(words) {
   }
 
   const cuePatterns = [
+    ["Employee ID", /\b(?:employee|staff|personnel)\s+(?:id|i\.?d\.?|number)(?: number)?\b/g, 3],
     ["Phone number", /\b(?:(?:phone|callback|mobile|telephone) number|(?:call|text|reach) me at\b)/g, 7],
     ["Access code", /\b(?:(?:access|door|entry|security|verification|one[- ]time|unlock) code|passcode|pin(?: code)?)\b/g, 3],
     ["Account number", /\b(?:(?:account|(?:credit |debit )?card) number|social security number|ssn)\b/g, 4],
@@ -224,6 +317,18 @@ export function findDetailSuggestions(words) {
   detect("Phone number", /(?<![\p{L}\d])\+[1-9]\d{0,2}(?:[ ()\u00a0.،–-]*\d){6,13}(?!\d)/dgu);
   detect("Phone number", /(?<![\p{L}\d])(?:1[ .،–-]+)?\(?[2-9]\d{2}\)?[ .،–-]*[2-9]\d{2}[ .،–-]*\d{4}(?![\p{L}\d])/dgu);
   detect("Phone number", /(?<![\p{L}\d])(?:05\d[ .،–-]+\d{3}[ .،–-]+\d{4}|01[0125]\d[ .،–-]+\d{3}[ .،–-]+\d{4}|07\d{3}[ .،–-]+\d{6})(?![\p{L}\d])/dgu);
+  // Once a name has been introduced, flag later standalone mentions as well.
+  // A repeat must be capitalised unless it is a listed given name, so "Mark" does not flag every "mark".
+  for(const person of results.filter(r=>r.label==='Name')){
+    for(let part=person.startIndex;part<=person.endIndex;part++){
+      const name=bare(words[part].word).toLowerCase();
+      if(name.length<3||NAME_PARTICLES.has(name))continue;
+      words.forEach(({word},i)=>{
+        const same=bare(word).toLowerCase()===name&&(GIVEN.has(name)||/^\p{Lu}/u.test(bare(word)));
+        if(same)add('Name',[raw.offsets[i],raw.offsets[i]+raw.lengths[i]],raw);
+      });
+    }
+  }
   return results.sort((a, b) => a.start - b.start);
 }
 

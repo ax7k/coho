@@ -17,14 +17,23 @@ const beep=Float32Array.from({length:rate*.32},(_,i)=>{
 export function createAliases(){
  const categories=new Map();
  return g=>{
-  const kind=({Name:'Person','Phone number':'Number','Access code':'Code',
+  const kind=({Name:'Person','Employee ID':'Number','Phone number':'Number','Access code':'Code',
    'Account number':'Account','Email address':'Email'})[g.label]||'Detail';
   if(!categories.has(kind))categories.set(kind,new Map());
   const ids=categories.get(kind);
   let key=g.text.normalize('NFKC').toLowerCase().trim().replace(/[.,!?،؟;:]+$/u,'');
   if(['Number','Code','Account'].includes(kind))key=key.replace(/[ ()-]/g,'');
+  if(kind==='Person'){
+   // "Omar", "Omar's" and "Omar Hassan" are one person and share an alias.
+   key=key.replace(/['’]s(?=\s|$)/g,'');
+   const names=key.split(/\s+/);
+   for(const [known,alias] of ids){
+    const parts=known.split(/\s+/);
+    if(names.every(n=>parts.includes(n))||parts.every(n=>names.includes(n))){ids.set(key,alias);break}
+   }
+  }
   if(!ids.has(key)){
-   let id='',n=ids.size+1;
+   let id='',n=new Set(ids.values()).size+1;
    while(n>0){n--;id=String.fromCharCode(65+n%26)+id;n=Math.floor(n/26)}
    ids.set(key,kind+' '+id);
   }

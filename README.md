@@ -1,30 +1,30 @@
 <p align="center"><img src="Hushcut/v8/web/mark.svg" width="56" alt=""></p>
 <h1 align="center">Hushcut</h1>
-<p align="center"><strong>Share the policy. Keep the access code private.</strong></p>
+<p align="center"><strong>Ask AI for help. Leave the names out.</strong></p>
 <p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
 
-Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it.
+Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it. In the browser you can dictate a prompt for an AI assistant and copy a version with names, IDs and phone numbers replaced by placeholders.
 
-[![Original and processed HR briefing with separate transcripts and audio players](Examples/browser.png)](https://ax7k.github.io/hushcut/)
+[![A dictated AI prompt with original and processed tracks and the prompt text with placeholders](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
 ### Try it in 20 seconds
 
-[Open Hushcut](https://ax7k.github.io/hushcut/) and choose **Process audio** on the fictional HR briefing. Listen to the original, then play the processed track below it. The hiring policy remains audible. Three beeps replace the employee’s name, temporary access code and phone number. Try spoken aliases or silence, then download a processed WAV.
+[Open Hushcut](https://ax7k.github.io/hushcut/) and choose **Process audio** on the fictional voice prompt. Someone is asking an AI assistant to explain a data sharing policy and format a reply to a colleague. The request stays intact. Three beeps replace the colleague’s name, employee ID and phone number. **Prompt to share** shows the same request as text, with `[Person A]`, `[Number A]` and `[Number B]` in their place. Copy it, try spoken aliases or silence, or download the processed WAV.
 
 ### Run Nano without installing Python
 
-1. Choose **Record my voice** and allow microphone access. Try a fictional phrase like “My access code is four eight two nine.”
-2. Choose **Stop & process** or wait for the 30-second limit. Hushcut releases the mic, transcribes the recording with Nano and applies your selected replacement to detected details.
-3. Review both tracks and transcripts together. Click any word to add or undo a replacement. When no details are detected, select words manually to create the second track.
+1. Choose **Record my voice**. The first press downloads Nano, then asks for the microphone. Dictate a request with made-up details, like “Ask my colleague Ahmed to review the policy. His employee ID is four eight two nine.”
+2. Follow the live transcript while you speak. There is no 30-second cutoff. Recording ends when you choose **Stop & process**, or at ten minutes.
+3. Hushcut releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Review both tracks, then copy the prompt text or download the WAV. Click any word to add or undo a replacement.
 
-The HR example uses saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the desktop editor for existing files and longer recordings.
+The example uses saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the desktop editor for existing files and recordings over ten minutes.
 
 | Browser engine | Model format | Approximate first download, including runtime |
 | --- | --- | --- |
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
 
-Tested in desktop Edge. Memory requirements exceed the download size. Automatic suggestions use local rules and can miss details. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
+Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 4060 Laptop GPU with WebGPU, the live transcript updated about once a second in a 41-second simulated recording. CPU mode was not timed. Automatic suggestions use local rules and can miss details. Names are suggested from a list of common given names and from cues such as “my colleague”, “Dr.” or “ask”, so an unusual name with no cue is missed. [26 test sentences](evaluation/check_names.mjs) cover the rules. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
 
