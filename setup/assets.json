@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "python": "3.12",
+  "platform": "win_amd64",
+  "models": {
+    "aya": {
+      "repo": "CohereLabs/tiny-aya-global-GGUF",
+      "revision": "a602ea7eeec3a4ad6f77a1b8cf6a53512824922b",
+      "license": "cc-by-nc-4.0",
+      "files": {
+        "README.md": {
+          "bytes": 1029,
+          "sha256": "ef913774efe9cf34cc73f8f6679abf068a3518670ca7f8f2aec6d6653779e9a0"
+        },
+        "tiny-aya-global-q4_k_m.gguf": {
+          "bytes": 2143977056,
+          "sha256": "d01d995272af305b2b843efcff8a10cf9869cf53e764cb72b0e91b777484570a"
+        }
+      }
+    },
+    "nano": {
+      "repo": "CohereLabs/cohere-transcribe-2.0-nano",
+      "revision": "d99838e261282b5198596c33d7a106ca66230ff0",
+      "license": "apache-2.0",
+      "files": {
+        "alignment_tokenizer/tokenizer.json": {
+          "bytes": 1639617,
+          "sha256": "f8cc0473d6eddf38289a2084c3a12bbf211911ff95819fe5f3ee43c113bb1587"
+        },
+        "alignment_tokenizer/tokenizer_config.json": {
+          "bytes": 269,
+          "sha256": "0c661b8af99274bf302673793b8e85ae90050d330a8be42cf121f61c64c75f68"
+        },
+        "chat_template.jinja": {
+          "bytes": 1921,
+          "sha256": "54a355aeca36937a3152140f93316847497717c68bdcbd534ec0db154812746c"
+        },
+        "config.json": {
+          "bytes": 1936,
+          "sha256": "257e3681520efc671c34dc065cb04efdb93cb0688ace7654ea2662e5ee506d95"
+        },
+        "generation_config.json": {
+          "bytes": 250,
+          "sha256": "66f1c7bee7c16a0ec29b660a9c178693aa3aebc527b5b49491eae5485f947bf4"
+        },
+        "model.safetensors": {
+          "bytes": 912147414,
+          "sha256": "4b59b6cec716eb988ac7e2e519293d42c5ddd6c615f58914849508f6d2bedc14"
+        },
+        "processor_config.json": {
+          "bytes": 1187,
+          "sha256": "c6b8badb39b4621af0348edf9c2fca088ff178d8b6e664933c5023ced493b773"
+        },
+        "README.md": {
+          "bytes": 38599,
+          "sha256": "a41de05914602fb0b45e473d1555f1f850216878957cb1979828f497073bfe9e"
+        },
+        "special_tokens_map.json": {
+          "bytes": 4086,
+          "sha256": "d385b32b139031cd70ae6d5010b6ad47803e4e5e672418a8e2a10353eddb09bf"
+        },
+        "tokenizer.json": {
+          "bytes": 1816684,
+          "sha256": "e1d0e811976d86979b8d4320d26b52c626b45588b1d9bb39846613bdb054fee5"
+        },
+        "tokenizer_config.json": {
+          "bytes": 4238,
+          "sha256": "9acb489676f6933e83f121cb0974d1f055b283dca5b7bf7c99cc647c7942abc3"
+        }
+      }
+    },
+    "vision": {
+      "repo": "CohereLabs/North-Micro-Vision-Instruct",
+      "revision": "fa548d9aa62c1220bfd21fc6cfc465f1bd2a1a40",
+      "license": "apache-2.0",
+      "files": {
+        "chat_template.jinja": {
+          "bytes": 1356,
+          "sha256": "4012981a315c325cf0d07b8f9e2fb04fbcc933dbdf5de38b37c2ce80e6b37962"
+        },
+        "config.json": {
+          "bytes": 3731,
+          "sha256": "d1a76c913772b57179785b278ce2d1a4800b685247723fb9c4dafd5cbffe5236"
+        },
+        "generation_config.json": {
+          "bytes": 156,
+          "sha256": "1b110583a06cc9d1fcc9e64fd4f31a32cb77e66b19a6f8de5da0dc08eef3dbbc"
+        },
+        "model.safetensors": {
+          "bytes": 4969765248,
+          "sha256": "cd9a9ed867111bbc6b6e062bf0b3b9c88af183eb41003083501a76c84e912046"
+        },
+        "preprocessor_config.json": {
+          "bytes": 747,
+          "sha256": "6984fb63bb35530400d1f66fd521981909fbfce9b744174a7312a99014f52d57"
+        },
+        "README.md": {
+          "bytes": 19961,
+          "sha256": "b7837743ea686f54cdc7377ba7bcf05b523649db6a0ef116d3a4ba1bf8059f12"
+        },
+        "special_tokens_map.json": {
+          "bytes": 724,
+          "sha256": "26066edaeafbaff5cd53e80ce44dee7478401c735f7d5147c0f341192ac1c576"
+        },
+        "tokenizer.json": {
+          "bytes": 19550662,
+          "sha256": "6fcc5292908e0c8ad1400c67fe9413825c656486fe4190dce7d8d62c38bfbbf6"
+        },
+        "tokenizer_config.json": {
+          "bytes": 8181,
+          "sha256": "32f7f7c2b16edd175c3653a275fad6f38dc27ceeab442d9ccc9712e0c29e91f6"
+        },
+        "video_preprocessor_config.json": {
+          "bytes": 344,
+          "sha256": "92dbd802cc01e19558f7488cf4b73dbb7aa777da725a846db181cff664454372"
+        }
+      }
+    }
+  },
+  "llama_release": "b13368",
+  "llama": {
+    "cpu": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-x64.zip",
+      "target": "llama",
+      "sha256": "6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f",
+      "max_bytes": 33554432,
+      "expanded_max_bytes": 134217728
+    },
+    "cuda": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cuda-12.4-x64.zip",
+      "target": "llama-cuda",
+      "sha256": "3295675782a69300436556f588fc56c3bd09200c6c9a259aca1114c0bcd56654",
+      "expanded_max_bytes": 868230429,
+      "bytes": 389543210,
+      "legacy_cache": "llama-cuda.zip"
+    },
+    "vulkan": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-x64.zip",
+      "target": "llama",
+      "sha256": "77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07",
+      "expanded_max_bytes": 79745821,
+      "bytes": 30696248,
+      "legacy_cache": "llama.zip"
+    }
+  }
+}

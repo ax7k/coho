@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f8">
+  <meta name="description" content="A local workspace for reviewing and redacting spoken audio.">
+  <title>Hushcut v8 · Audio redaction</title>
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/verify.css">
+  <script defer src="/verify.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20zM13 3.5V9h5M9 14v3m3-5v8m3-3v3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 14v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 4.9a1 1 0 0 0-1.5.9v12.4a1 1 0 0 0 1.5.9l10.4-6.2a1 1 0 0 0 0-1.8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 5h3v14H7zm7 0h3v14h-3z"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M6 6v12m12-12-9 6 9 6z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7-3 7-10V6l-7-3-7 3v8c0 7 7 10 7 10Z"/><path d="m9.5 11.5 1.7 1.7 3.3-3.3"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h11M4 20h7"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M8 9H4v8h4l5 4V5zM16.5 9l4 6m0-6-4 6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 5-4 4 4 4M4 9h9a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.7 5.2 3.3 7.8 8.5 8.5-5.2.7-7.8 3.3-8.5 8.5-.7-5.2-3.3-7.8-8.5-8.5 5.2-.7 7.8-3.3 8.5-8.5z"/></symbol>
+    <symbol id="i-boundaries" viewBox="0 0 24 24"><path d="M8 5H5v14h3m8-14h3v14h-3M8 12h8"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Hushcut home">
+        <img src="/mark.svg" width="36" height="36" alt="">
+        <span>hushcut<span class="brand-dot">.</span></span>
+      </a>
+      <div class="header-right">
+        <span class="engine-status" id="engineStatus" data-status="pending" title="Local transcription engine">
+          <span class="status-led"></span><span id="engineText">Checking local engine</span>
+        </span>
+        <button class="button standard header-open" type="button" id="replaceFile" hidden>
+          <svg class="icon"><use href="#i-upload"/></svg> Open file
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Audio redaction<span class="title-dot">.</span></h1>
+        <p>Mute private details before sharing audio or a screen recording.</p>
+      </div>
+      <div class="page-actions">
+        <button id="verifyOpen" type="button" class="button quiet">Verify export</button>
+        <button id="reviewAudio" class="button standard" type="button" disabled>
+          <svg class="icon"><use href="#i-shield"/></svg> Review protected audio
+        </button>
+        <button id="export" class="button primary export" type="button" disabled>
+          <svg class="icon"><use href="#i-download"/></svg> <span id="exportLabel">Export WAV</span>
+        </button>
+      </div>
+    </div>
+    <div id="noticeBar" class="notice" hidden>
+      <p id="notice" role="status"></p>
+      <button id="cancelExport" class="button standard" type="button" hidden>Cancel export</button>
+      <button id="captions" class="button standard" type="button" hidden>Review captions</button>
+      <button id="receipt" class="button standard" type="button" hidden>
+        <svg class="icon"><use href="#i-download"/></svg> Download receipt
+      </button>
+    </div>
+    <input id="file" type="file" accept="audio/*,video/mp4,.mp4,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.webm,.aiff" hidden>
+    <section class="panel audio-panel" aria-labelledby="audioHeading">
+      <div class="panel-head audio-head">
+        <div class="panel-title">
+          <span class="square-icon"><svg class="icon"><use href="#i-wave"/></svg></span>
+          <div class="title-stack">
+            <h2 id="audioHeading">Waveform</h2>
+            <span class="panel-meta" id="fileMeta">No audio loaded</span>
+          </div>
+        </div>
+        <div class="track-history" id="trackHistory" hidden>
+          <button class="button quiet" id="editFileOpen" type="button">Save / reopen edits</button>
+          <button class="button quiet" id="undo" type="button" title="Undo last edit (Ctrl+Z)" disabled>
+            <svg class="icon"><use href="#i-undo"/></svg> Undo
+          </button>
+        </div>
+      </div>
+      <div id="importSurface" class="import-surface">
+        <div class="drop-art" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="import-content">
+          <span class="upload-emblem"><svg class="icon"><use href="#i-file"/></svg></span>
+          <h3 id="importTitle">Drop audio or video here</h3>
+          <p id="importHelp">WAV, MP3 or M4A up to 15 minutes · MP4 (H.264/AAC) up to 3 minutes</p>
+          <div class="import-actions">
+            <button class="button primary" type="button" id="chooseFile"><svg class="icon"><use href="#i-upload"/></svg> Open file</button>
+            <button class="button standard" type="button" id="loadSample"><svg class="icon"><use href="#i-play"/></svg> Try sample</button>
+            <button class="button standard" type="button" id="loadVideoSample"><svg class="icon"><use href="#i-play"/></svg> Try video</button>
+          </div>
+        </div>
+      </div>
+      <div class="audio-editor" id="audioEditor" hidden>
+        <figure class="video-preview" id="videoPanel" hidden>
+          <video id="previewVideo" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Screen recording preview"></video>
+          <figcaption>Audio redaction only. Visible details stay in the video.</figcaption>
+        </figure>
+        <div class="timeline-editor">
+        <div class="audio-toolbar">
+          <div class="transport">
+            <button class="button play-button" id="play" type="button" aria-label="Play audio" title="Play / pause (Space)"><svg class="icon"><use id="playIcon" href="#i-play"/></svg></button>
+            <button class="button icon-button" id="rewind" type="button" aria-label="Go to beginning" title="Go to beginning"><svg class="icon"><use href="#i-start"/></svg></button>
+            <span class="time-readout"><span id="currentTime">00:00.00</span><span class="time-divider">/</span><span id="duration">00:00.00</span></span>
+          </div>
+          <div class="listen-tools">
+            <div class="mode-group" role="group" aria-label="Playback mode">
+              <button id="original" type="button" aria-pressed="true">Original</button>
+              <button id="protected" type="button" aria-pressed="false"><svg class="icon"><use href="#i-shield"/></svg> Protected</button>
+            </div>
+            <label class="zoom">
+              <span>Zoom</span>
+              <select id="zoom" aria-label="Waveform zoom">
+                <option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+              </select>
+              <svg class="icon"><use href="#i-chevron"/></svg>
+            </label>
+          </div>
+        </div>
+        <div id="waveform" class="waveform" tabindex="0" role="slider" aria-label="Audio position. Use arrow keys to seek or Shift with arrow keys to select." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <canvas id="waveCanvas" aria-hidden="true"></canvas>
+          <div id="playhead" class="playhead" aria-hidden="true"></div>
+        </div>
+        <label id="panControl" class="pan-control" hidden>
+          <span>Timeline position</span><input id="pan" type="range" min="0" max="1000" value="0">
+        </label>
+        <form id="rangeForm" class="range-form">
+          <div class="range-info">
+            <span class="range-dot" aria-hidden="true"></span>
+            <span id="rangeHint">Drag across the waveform to select a range.</span>
+          </div>
+          <div class="range-controls">
+            <label for="rangeStart">Start</label><input id="rangeStart" type="text" inputmode="decimal" maxlength="14" placeholder="00:00.00" autocomplete="off" spellcheck="false">
+            <label for="rangeEnd">End</label><input id="rangeEnd" type="text" inputmode="decimal" maxlength="14" placeholder="00:00.00" autocomplete="off" spellcheck="false">
+            <button id="muteRange" class="button standard selection-button" type="submit"><svg class="icon"><use href="#i-mute"/></svg> Mute range</button>
+          </div>
+        </form>
+        </div>
+      </div>
+    </section>
+    <div class="lower-grid">
+      <section class="panel transcript-panel" aria-labelledby="transcriptHeading">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="square-icon"><svg class="icon"><use href="#i-text"/></svg></span>
+            <div class="title-stack">
+              <h2 id="transcriptHeading">Transcript</h2>
+              <span class="panel-meta" id="transcriptMeta">Select words to mark a redaction</span>
+            </div>
+          </div>
+          <div id="transcriptTools" class="transcript-tools" hidden>
+            <label class="language-control">
+              <span class="sr-only">Transcription language</span>
+              <select id="languageChoice" title="Transcription language">
+                <option value="">Auto language</option><option value="en">English</option><option value="ar" lang="ar">العربية</option>
+              </select>
+              <svg class="icon"><use href="#i-chevron"/></svg>
+            </label>
+            <button class="button quiet" type="button" id="transcriptAction" hidden>Retry</button>
+            <button class="button quiet" type="button" id="findToggle" aria-expanded="false" aria-controls="findBar" hidden>Find in transcript</button>
+            <button class="button quiet" type="button" id="vocabToggle" aria-expanded="false" aria-controls="vocabPanel" hidden>Private phrases</button>
+          </div>
+        </div>
+        <form id="findBar" class="find-bar" role="search" aria-label="Find in transcript" hidden>
+          <label for="findTerm">Find words</label>
+          <div class="find-field">
+            <input id="findTerm" type="search" placeholder="Enter a word or phrase" autocomplete="off" spellcheck="false" dir="auto">
+            <span class="find-count" id="findCount" aria-live="polite"></span>
+          </div>
+          <button type="button" class="button quiet" id="findNext" disabled>Next match</button>
+          <button type="button" class="button standard selection-button" id="findMute" disabled>Mute all matches</button>
+        </form>
+        <section id="vocabPanel" class="vocab-panel" aria-label="Private phrases" hidden>
+          <form id="vocabForm" class="vocab-form" autocomplete="off">
+            <label for="vocabInput">One phrase or spelling per line</label>
+            <textarea id="vocabInput" spellcheck="false" autocapitalize="none" rows="3" maxlength="3600" dir="auto" aria-describedby="vocabHelp"></textarea>
+            <div class="vocab-actions">
+              <button class="button standard" type="submit">Find phrases</button>
+              <button id="vocabClear" class="button quiet" type="button">Clear phrases</button>
+            </div>
+            <p id="vocabHelp" class="panel-meta">Phrases stay in this tab and clear when you open a new recording.</p>
+          </form>
+          <div id="vocabResults" class="vocab-results" hidden>
+            <div class="vocab-result-head">
+              <label class="vocab-all"><input id="vocabAll" type="checkbox"> Select all unmuted matches</label>
+              <button id="vocabMute" class="button standard selection-button" type="button" disabled>Mute selected</button>
+            </div>
+            <ul id="vocabMatches" class="vocab-matches" aria-label="Phrase matches in context"></ul>
+          </div>
+          <p id="vocabStatus" class="panel-meta" role="status" hidden></p>
+        </section>
+        <p id="sectionWarning" role="status" hidden></p>
+        <div id="transcriptState" class="content-empty">
+          <p>Load audio to get a word-timed transcript.</p>
+        </div>
+        <div id="transcriptWords" class="transcript-body" hidden></div>
+      </section>
+      <aside class="panel edit-panel" aria-labelledby="editHeading">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="square-icon"><svg class="icon"><use href="#i-mute"/></svg></span>
+            <div class="title-stack">
+              <h2 id="editHeading">Redactions</h2>
+              <span class="panel-meta" id="editMeta">0 ranges muted</span>
+            </div>
+          </div>
+          <button class="button quiet" type="button" id="clearRanges" hidden>Clear all</button>
+        </div>
+        <div id="editEmpty" class="content-empty">
+          <p>Muted ranges and suggested private details will appear here.</p>
+        </div>
+        <div id="editBody" class="edit-body" hidden>
+          <div class="muted-section" id="mutedSection" hidden>
+            <ul class="edit-list" id="mutedRanges" aria-label="Muted ranges"></ul>
+          </div>
+          <div class="suggestion-section" id="suggestionSection" hidden>
+            <div class="suggestion-heading">
+              <span><svg class="icon"><use href="#i-spark"/></svg> Suggested details</span>
+              <button class="button quiet" id="muteAll" type="button">Mute all</button>
+            </div>
+            <ul class="edit-list" id="suggestionList" aria-label="Suggested private details"></ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <span><svg class="icon"><use href="#i-shield"/></svg> Audio and edits stay on this device.</span>
+      <span class="shortcut"><kbd>Space</kbd> Play / pause <span class="footer-divider"></span> <kbd>M</kbd> Mute selection</span>
+    </footer>
+  </main>
+  <dialog class="review-dialog" id="reviewDialog" aria-labelledby="reviewHeading">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="square-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+        <div class="title-stack">
+          <h2 id="reviewHeading">Review protected audio</h2>
+          <span class="panel-meta">Local transcription of the muted recording</span>
+        </div>
+      </div>
+      <form method="dialog">
+        <button class="button icon-button" type="submit" aria-label="Close review" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+      </form>
+    </div>
+    <div class="review-content">
+      <p id="reviewStatus" class="review-status" role="status"></p>
+      <p id="reviewSilence" class="review-silence" hidden><svg class="icon"><use href="#i-check"/></svg><span></span></p>
+      <div id="reviewResults" hidden>
+        <p id="reviewSummary"></p>
+        <div id="reviewWords" class="review-words"></div>
+        <p class="review-help">Listen in Protected to confirm what remains audible.</p>
+      </div>
+      <button class="button standard" id="reviewRetry" type="button" hidden>Run again</button>
+    </div>
+  </dialog>
+  <dialog class="review-dialog boundary-dialog" id="boundaryDialog" aria-labelledby="boundaryHeading">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="square-icon"><svg class="icon"><use href="#i-boundaries"/></svg></span>
+        <div class="title-stack">
+          <h2 id="boundaryHeading">Review boundaries</h2>
+          <span class="panel-meta" id="boundaryLabel"></span>
+        </div>
+      </div>
+      <form method="dialog">
+        <button class="button icon-button" type="submit" aria-label="Close boundary review" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+      </form>
+    </div>
+    <form id="boundaryForm" class="review-content">
+      <div class="boundary-fields">
+        <label>Padding before (ms) <input id="boundaryBefore" type="number" min="0" max="2000" step="1" required></label>
+        <label>Padding after (ms) <input id="boundaryAfter" type="number" min="0" max="2000" step="1" required></label>
+      </div>
+      <fieldset class="boundary-mode">
+        <legend class="sr-only">Boundary playback mode</legend>
+        <label><input type="radio" name="boundaryMode" value="protected" checked> Protected</label>
+        <label><input type="radio" name="boundaryMode" value="original"> Original</label>
+      </fieldset>
+      <div class="boundary-actions">
+        <button id="boundaryStart" class="button standard" type="button"><svg class="icon"><use href="#i-play"/></svg> Listen at start</button>
+        <button id="boundaryEnd" class="button standard" type="button"><svg class="icon"><use href="#i-play"/></svg> Listen at end</button>
+        <button id="boundaryStop" class="button quiet" type="button" disabled>Stop</button>
+      </div>
+      <p id="boundaryStatus" class="panel-meta boundary-status" role="status"></p>
+      <div class="boundary-footer">
+        <button id="boundarySave" class="button primary" type="submit">Apply padding</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="editFileDialog" class="review-dialog" aria-labelledby="editFileHeading">
+    <div class="panel-head">
+      <h2 id="editFileHeading">Keep your edits</h2>
+      <form method="dialog"><button class="button standard" type="submit" autofocus>Close</button></form>
+    </div>
+    <div class="caption-main">
+      <p>Keep the original recording. This file saves the mute timings, padding and a fingerprint of that recording. It contains no audio, transcript, filename or private phrases.</p>
+      <div class="edit-file-row">
+        <span id="editCount"></span>
+        <button type="button" class="button primary" id="saveEdits">Save edits</button>
+      </div>
+      <section class="listening-pack">
+        <h3>Reopen a saved edit</h3>
+        <p>Only use edit files you trust. Check each mute again before exporting.</p>
+        <label for="pickEdits">Hushcut edits file (.json)</label>
+        <input type="file" id="pickEdits" accept=".json,application/json">
+        <p id="editsStatus" role="status"></p>
+        <ol id="editPreview" hidden></ol>
+        <button class="button primary" type="button" id="applyEdits" hidden>Replace current edits</button>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="captionDialog" class="review-dialog" aria-labelledby="captionHeading">
+    <div class="panel-head">
+      <div class="panel-title"><h2 id="captionHeading">Protected captions</h2></div>
+      <form method="dialog"><button class="button standard" type="submit" autofocus>Close</button></form>
+    </div>
+    <div class="caption-main">
+      <p id="captionSummary"></p>
+      <pre dir="auto" id="captionText"></pre>
+      <button id="saveCaptions" class="button primary" type="button">Download WebVTT</button>
+      <section class="listening-pack">
+        <h3>Offline listening page</h3>
+        <p id="pageDescription">One HTML file with the exported recording and these captions. The recipient can click any line to play it. Check the picture too if you are sharing video.</p>
+        <label id="pageConsent"><input id="pageChecked" type="checkbox"> I reviewed the recording and remaining captions.</label>
+        <button id="savePage" class="button standard" type="button" disabled>Save listening page</button>
+        <p id="pageStatus" role="status"></p>
+      </section>
+    </div>
+  </dialog>
+  <dialog class="review-dialog" id="verifyDialog" aria-labelledby="verifyHeading">
+    <div class="panel-head">
+      <div class="panel-title"><h2 id="verifyHeading">Verify an export</h2></div>
+      <form method="dialog"><button class="button standard" type="submit" autofocus>Close</button></form>
+    </div>
+    <form id="verifyForm">
+  <p>Choose the exported media and its JSON receipt. Both files stay in this browser.</p>
+  <label>Exported WAV or MP4<input id="verifyMedia" type="file" accept=".mp4,.wav,audio/wav,video/mp4" required></label>
+  <label>Hushcut receipt<input id="verifyReceipt" type="file" accept=".json,application/json" required></label>
+  <div class="verify-actions">
+    <button class="button primary" type="submit" id="verifyButton" disabled>Check files</button>
+    <button class="button standard" type="reset">Clear files</button>
+  </div>
+  <div id="verifyStatus" role="status"></div>
+  <dl id="verifyReport" hidden></dl>
+  <small>Compare against a receipt you trust. These checks cannot establish who created the receipt or whether anyone missed a private detail.</small>
+</form>
+  </dialog>
+</body>
+</html>

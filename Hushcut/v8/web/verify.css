@@ -1,0 +1,17 @@
+#verifyDialog{width:min(620px,calc(100vw - 24px))}
+#verifyForm{padding:20px;color:#272039;font:14px/1.52 "Segoe UI",sans-serif}
+#verifyForm p{margin:0 0 16px}
+#verifyForm label{display:block;font-weight:600;margin:12px 0}
+#verifyForm input{display:block;max-width:100%;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #ded8ee;background:#faf9ff;padding:8px;margin-top:5px;font:inherit;font-weight:400}
+#verifyForm input::file-selector-button{background:white;border:1px solid #d2c9e3;border-radius:7px;padding:6px 12px;color:#3a2866;cursor:pointer;margin-right:10px}
+.verify-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+#verifyStatus:not(:empty){padding:10px 14px;background:#f4f0ff;font-weight:600;border-radius:9px;margin:12px 0}
+#verifyStatus[data-state="ok"]{background:#e6f6ed;color:#176343}
+#verifyStatus[data-state="error"],#verifyStatus[data-state="limited"]{background:#fff1df;color:#87401f}
+#verifyReport{margin:0 0 16px}
+#verifyReport:not([hidden]){display:grid;grid-template-columns:30% minmax(0,1fr);gap:9px}
+#verifyReport dt{color:#494057}
+#verifyReport dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#verifyReport dd:last-child{font:13px/1.4 Consolas,monospace}
+#verifyForm small{display:block;font-size:13px;color:#61576e}
+@media(max-width:580px){#verifyForm{padding:14px}.page-actions #verifyOpen{order:3}.page-actions{flex-wrap:wrap}}

@@ -1,0 +1,37 @@
+{
+  "schema": "hushcut.redaction-receipt",
+  "version": 1,
+  "export": {
+    "format": "wav",
+    "byteLength": 1865324,
+    "sha256": "f6435bbbf80c95955217196bab4e69bd7f17ee1251d6da6f1cbc2ac6c0a7f71b"
+  },
+  "audio": {
+    "sampleRateHz": 48000,
+    "channels": 1,
+    "durationSeconds": 19.43
+  },
+  "mutedIntervals": [
+    {
+      "startSeconds": 1.1299791666666668,
+      "endSeconds": 2.21
+    },
+    {
+      "startSeconds": 5.48,
+      "endSeconds": 10.16
+    },
+    {
+      "startSeconds": 12.03,
+      "endSeconds": 13.47
+    }
+  ],
+  "verification": {
+    "audio": {
+      "result": "passed",
+      "method": "pcm16-zero"
+    },
+    "protectedTranscript": {
+      "status": "not-run"
+    }
+  }
+}

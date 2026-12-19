@@ -1,0 +1,12 @@
+work/
+scratch*/
+__pycache__/
+*.py[cod]
+*.sqlite*
+.venv/
+.env*
+.DS_Store
+Thumbs.db
+*.gguf
+*.safetensors
+*.log

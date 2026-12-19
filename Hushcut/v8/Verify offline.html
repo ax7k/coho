@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Hushcut · Verify an export</title><style>body{background:#f7f5fb;font:15px "Segoe UI",sans-serif;color:#262036;margin:0;padding:4vh 14px}
+main{margin:auto;max-width:585px;border:1px solid #ded8ee;background:white;border-radius:18px;overflow:hidden}header{padding:20px 20px 16px;border-bottom:1px solid #eee9f9}
+h1{margin:5px 0;font-size:29px;letter-spacing:-1px}header b{color:#5635c3}header p{margin:0;color:#5a5265}
+.button{font:600 14px "Segoe UI",sans-serif;border:1px solid #dad2ea;padding:10px 16px;border-radius:8px;background:white;cursor:pointer}
+.button.primary{background:#5432c6;color:white;border-color:#5432c6}.button:disabled{opacity:.55;cursor:default}
+#verifyDialog{width:min(620px,calc(100vw - 24px))}
+#verifyForm{padding:20px;color:#272039;font:14px/1.52 "Segoe UI",sans-serif}
+#verifyForm p{margin:0 0 16px}
+#verifyForm label{display:block;font-weight:600;margin:12px 0}
+#verifyForm input{display:block;max-width:100%;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #ded8ee;background:#faf9ff;padding:8px;margin-top:5px;font:inherit;font-weight:400}
+#verifyForm input::file-selector-button{background:white;border:1px solid #d2c9e3;border-radius:7px;padding:6px 12px;color:#3a2866;cursor:pointer;margin-right:10px}
+.verify-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+#verifyStatus:not(:empty){padding:10px 14px;background:#f4f0ff;font-weight:600;border-radius:9px;margin:12px 0}
+#verifyStatus[data-state="ok"]{background:#e6f6ed;color:#176343}
+#verifyStatus[data-state="error"],#verifyStatus[data-state="limited"]{background:#fff1df;color:#87401f}
+#verifyReport{margin:0 0 16px}
+#verifyReport:not([hidden]){display:grid;grid-template-columns:30% minmax(0,1fr);gap:9px}
+#verifyReport dt{color:#494057}
+#verifyReport dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#verifyReport dd:last-child{font:13px/1.4 Consolas,monospace}
+#verifyForm small{display:block;font-size:13px;color:#61576e}
+@media(max-width:580px){#verifyForm{padding:14px}.page-actions #verifyOpen{order:3}.page-actions{flex-wrap:wrap}}
+</style><main><header><b>hushcut. &nbsp; / &nbsp; Offline verifier</b><h1>Verify an export</h1>
+<p>Check WAV mute intervals and the SHA-256 fingerprint of WAV and MP4 files. MP4 audio checks require the Hushcut app.</p></header><form id="verifyForm">
+  <p>Choose the exported media and its JSON receipt. Both files stay in this browser.</p>
+  <label>Exported WAV or MP4<input id="verifyMedia" type="file" accept=".mp4,.wav,audio/wav,video/mp4" required></label>
+  <label>Hushcut receipt<input id="verifyReceipt" type="file" accept=".json,application/json" required></label>
+  <div class="verify-actions">
+    <button class="button primary" type="submit" id="verifyButton" disabled>Check files</button>
+    <button class="button standard" type="reset">Clear files</button>
+  </div>
+  <div id="verifyStatus" role="status"></div>
+  <dl id="verifyReport" hidden></dl>
+  <small>Compare against a receipt you trust. These checks cannot establish who created the receipt or whether anyone missed a private detail.</small>
+</form></main><script>"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const form = $("verifyForm");
+  const media = $("verifyMedia");
+  const receipt = $("verifyReceipt");
+  const status = $("verifyStatus");
+  const report = $("verifyReport");
+  const button = $("verifyButton");
+  const offline = true;
+  let version = 0;
+  const demand = (ok,message) => { if (!ok) throw new Error(message); };
+  const number = (value,lo,hi) => Number.isFinite(value) && value >= lo && value <= hi;
+  function parseReceipt(data) {
+    demand(data?.schema === "hushcut.redaction-receipt" && data.version === 1,
+      "Choose a version 1 Hushcut receipt from an exported file.");
+    const info = data.export, spec = data.audio, checks = data.verification?.audio;
+    demand(["wav","mp4"].includes(info?.format) && Number.isSafeInteger(info.byteLength) && info.byteLength >= 44 &&
+      /^[a-f0-9]{64}$/.test(info.sha256), "The receipt has an invalid file description or hash.");
+    demand(number(spec?.sampleRateHz,8000,192000) && Number.isInteger(spec.sampleRateHz) &&
+      Number.isInteger(spec.channels) && number(spec.channels,1,32) &&
+      number(spec.durationSeconds,.001,info.format === "mp4" ? 180.001 : 900.001), "The recorded audio format is invalid.");
+    demand(checks?.result === "passed" && (info.format === "wav" ? checks.method === "pcm16-zero" :
+      checks.method === "decoded-aac" && checks.audioTracks === 1 && checks.maxAbsoluteSampleExclusive === .0005),
+      "The receipt has no supported audio verification.");
+    const rate = spec.sampleRateHz;
+    demand(Array.isArray(data.mutedIntervals) && number(data.mutedIntervals.length,1,10000),
+      "The receipt needs one or more mute intervals.");
+    let previous = -1;
+    const spans = data.mutedIntervals.map(range=>{
+      const a=range?.startSeconds,b=range?.endSeconds;
+      const start=Math.round(a*rate),end=Math.round(b*rate);
+      demand(number(a,0,spec.durationSeconds) && number(b,0,spec.durationSeconds) &&
+        start>=previous && end>start && Math.abs(a*rate-start)<.0001 && Math.abs(b*rate-end)<.0001,
+        "The receipt has an invalid or overlapping time range.");
+      previous=end;
+      return [start,end];
+    });
+    return {spec,spans,info};
+  }
+  function verifyPcm(bytes,spec,spans) {
+    const view=new DataView(bytes);
+    const label=(i)=>String.fromCharCode(...new Uint8Array(bytes,i,4));
+    const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+    const frame=2*spec.channels,rate=spec.sampleRateHz;
+    demand(label(0)==="RIFF" && label(8)==="WAVE" && label(12)==="fmt " && label(36)==="data" &&
+      u32(4)===bytes.byteLength-8 && u32(16)===16 && u16(20)===1 && u16(22)===spec.channels &&
+      u32(24)===rate && u32(28)===rate*frame && u16(32)===frame && u16(34)===16 &&
+      u32(40)===bytes.byteLength-44 && Math.abs((bytes.byteLength-44)/frame-spec.durationSeconds*rate)<.0001,
+      "The WAV header or duration differs from the recorded audio format.");
+    for(const [start,end] of spans) {
+      for(let i=44+start*frame;i<44+end*frame;i+=2) {
+        if(view.getInt16(i,true)!==0) throw new Error("Audio was detected in a listed mute interval.");
+      }
+    }
+  }
+  function clear() {
+    version++;
+    button.disabled=!(media.files.length && receipt.files.length);
+    report.hidden=true;
+    report.replaceChildren();
+    status.textContent="";
+    status.dataset.state="";
+  }
+  function row(term,value) {
+    const key=document.createElement("dt"),data=document.createElement("dd");
+    key.textContent=term;
+    data.textContent=value;
+    report.append(key,data);
+  }
+  form.addEventListener("change",clear);
+  form.addEventListener("reset",()=>queueMicrotask(clear));
+  $("verifyDialog")?.addEventListener("close",()=>form.reset());
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    clear();
+    const request=version;
+    const file=media.files[0],json=receipt.files[0];
+    if(!file || !json)return;
+    button.disabled=true;
+    try{
+      demand(json.size>0 && json.size<=2*1024*1024,"Choose a JSON receipt smaller than 2 MiB.");
+      demand(file.size>=44 && file.size<=256*1024*1024,"Choose an exported WAV or MP4 up to 256 MiB.");
+      let data;
+      try { data=JSON.parse(await json.text()); }
+      catch { throw new Error("The receipt could not be read as JSON."); }
+      if(request!==version)return;
+      const {info,spec,spans}=parseReceipt(data);
+      demand(file.size===info.byteLength,"The file size differs from this receipt. Check that you selected the exported copy.");
+      status.textContent="Checking the SHA-256 fingerprint…";
+      const bytes=await file.arrayBuffer();
+      const digest=await crypto.subtle.digest("SHA-256",bytes);
+      if(request!==version)return;
+      const hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+      demand(hash===info.sha256,"The file fingerprint differs. This media does not match the receipt.");
+      status.textContent="Checking the listed mute intervals…";
+      if(info.format==="wav")verifyPcm(bytes,spec,spans);
+      else if (!offline) {
+        const {verifyMp4Audio}=await import("./video.js");
+        if(request!==version)return;
+        await verifyMp4Audio(file,spans,{ sampleRate:spec.sampleRateHz,numberOfChannels:spec.channels,
+          duration:spec.durationSeconds });
+      }
+      if(request!==version)return;
+      const limited=offline && info.format==="mp4";
+      status.dataset.state=limited?"limited":"ok";
+      status.textContent=limited?"File matches. Open Hushcut to check the MP4 audio.":"File and mute intervals match";
+      const seconds=spans.reduce((sum,[a,b])=>sum+(b-a)/spec.sampleRateHz,0);
+      row("Recording",info.format.toUpperCase()+" · "+spec.durationSeconds.toFixed(2)+" s");
+      row("Audio check",limited?"Fingerprint only":info.format==="wav"?"Zero PCM samples in each mute":"One AAC track · peak below 0.0005 in each mute");
+      if(!limited)row("Intervals checked",spans.length+" · "+seconds.toFixed(2)+" s muted");
+      row("SHA-256",hash);
+      report.hidden=false;
+    }catch(error){
+      if(request!==version)return;
+      status.dataset.state="error";
+      status.textContent=error.message || "The check could not be completed.";
+    }finally{
+      if(request===version)button.disabled=false;
+    }
+  });
+  clear();
+})();
+</script></html>
