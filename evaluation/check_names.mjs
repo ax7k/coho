@@ -33,6 +33,7 @@ const cases = [
   ["I met Mohammed bin Rashid Al Nuaimi at the workshop.", ["Mohammed bin Rashid Al Nuaimi"]],
   ["My access code is 4829.", ["4829"]],
   ["You can reach me at sara.k@example.com.", ["sara.k@example.com"]],
+  ["My email is test.user@example.com. Later I will send the file.", ["test.user@example.com"]],
   // Sentences with nothing personal should stay clean.
   ["Can you explain our data sharing policy in simple words?", []],
   ["Format this as three bullet points for the team on Monday.", []],

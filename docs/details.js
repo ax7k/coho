@@ -256,6 +256,8 @@ export function findDetailSuggestions(words) {
     for (const match of projection.text.matchAll(regex)) add(label, match.indices[group], projection);
   }
 
+  // A cleanly written address first, so the looser spaced form below cannot run on into the next sentence.
+  detect("Email address", /\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/dg);
   detect("Email address", /\b[a-z0-9._%+-]+\s*@\s*[a-z0-9-]+(?:\.[a-z0-9-]+)*\s*\.\s*[a-z]{2,24}\b/dg);
   detect("Email address", /(?:\b(?:e-?mail(?: address)?)(?:\s+is)?|بريدي(?: الالكتروني)?|البريد الالكتروني)(?:\s+هو)?\s*[:،,-]?\s*([a-z0-9._%+-]+(?:\s+(?:dot|نقطة|دوت)\s+[a-z0-9._%+-]+)*\s+(?:at|ات|على)\s+[a-z0-9-]+(?:\s+(?:dot|نقطة|دوت)\s+[a-z0-9-]+)*\s+(?:dot|نقطة|دوت)\s+[a-z]{2,24}\b)/dgu, 1);
   for (const [first, last] of findNames(words)) add("Name", [raw.offsets[first], raw.offsets[last] + raw.lengths[last]], raw);
