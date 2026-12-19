@@ -9,7 +9,7 @@ Hushcut is a local audio redaction editor for voice notes and screen recordings.
 
 ### Try it in 20 seconds
 
-[Open Hushcut](https://ax7k.github.io/hushcut/), choose **Hide suggestions**, then press Play. Hear “name withheld” in place of the name. Switch between **Original** and **Protected**. Download the protected WAV, switch to a soft chime or choose silence to preserve the recording length.
+[Open Hushcut](https://ax7k.github.io/hushcut/), choose **Process audio**, then press Play. Hear “Person A” in place of the caller’s name. Matching details reuse their alias within a recording. A second distinct name becomes “Person B.” Switch between **Original** and **Processed**. Download the protected WAV, switch to a beep or choose silence to preserve the recording length.
 
 ### Run Nano without installing Python
 
@@ -20,7 +20,7 @@ Choose **Open audio** for a clip up to 30 seconds and 15 MB, or **Transcribe sam
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
 
-Tested in desktop Edge. Memory requirements exceed the download size. Both paths returned timed words for the fictional voicemail. Automatic suggestions use local rules and can miss details. Click any other word to redact it. Spoken replacements are English. They and the chime shorten or extend the audio. The browser exports 24 kHz mono WAV.
+Tested in desktop Edge. Memory requirements exceed the download size. Both paths returned timed words for the fictional voicemail. Automatic suggestions use local rules and can miss details. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
 

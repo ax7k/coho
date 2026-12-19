@@ -8,10 +8,45 @@ export function wav(pcm){
  pcm.forEach((x,i)=>view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x))*32767),true));
  return new Blob([buf],{type:'audio/wav'})
 }
-const chime=Float32Array.from({length:rate*.42},(_,i)=>{
- const t=i/rate;
- return .17*Math.sin(Math.PI*i/(rate*.42))**2*(Math.sin(2*Math.PI*588*t)+.48*Math.sin(2*Math.PI*882*t))
+// A single 1 kHz censor beep with a 6 ms ramp to avoid clicks.
+const beep=Float32Array.from({length:rate*.32},(_,i)=>{
+ const gain=Math.min(1,i/144,(rate*.32-1-i)/144);
+ return .135*gain*Math.sin(2*Math.PI*1000*i/rate);
 });
+
+export function createAliases(){
+ const categories=new Map();
+ return g=>{
+  const kind=({Name:'Person','Phone number':'Number','Access code':'Code',
+   'Account number':'Account','Email address':'Email'})[g.label]||'Detail';
+  if(!categories.has(kind))categories.set(kind,new Map());
+  const ids=categories.get(kind);
+  let key=g.text.normalize('NFKC').toLowerCase().trim().replace(/[.,!?،؟;:]+$/u,'');
+  if(['Number','Code','Account'].includes(kind))key=key.replace(/[ ()-]/g,'');
+  if(!ids.has(key)){
+   let id='',n=ids.size+1;
+   while(n>0){n--;id=String.fromCharCode(65+n%26)+id;n=Math.floor(n/26)}
+   ids.set(key,kind+' '+id);
+  }
+  return ids.get(key);
+ };
+}
+
+export function voiceBank(pcm,index){
+ const clips=new Map(Object.entries(index).map(([key,[a,b]])=>[key,pcm.subarray(a,b)]));
+ return alias=>{
+  if(!clips.has(alias)){
+   const [kind,id]=alias.split(' ');
+   const parts=[kind,...id].map(k=>clips.get(k));
+   const joined=new Float32Array(parts.reduce((n,p)=>n+p.length,0));
+   let at=0;
+   for(const part of parts){joined.set(part,at);at+=part.length}
+   clips.set(alias,joined);
+  }
+  return clips.get(alias);
+ };
+}
+
 export function render(input,groups,mode,voices){
  const parts=[],marks=[];let offset=0,length=0;
  function push(a){parts.push(a);length+=a.length}
@@ -29,8 +64,8 @@ export function render(input,groups,mode,voices){
   keep(start);
   const at=length;
   if(mode==='silence')push(new Float32Array(end-start));
-  else if(mode==='tone')push(chime);
-  else push(voices[g.label]||voices.Detail);
+  else if(mode==='tone')push(beep);
+  else push(voices(g.alias));
   marks.push({g,start:at/rate,end:length/rate,shift:(length-end)/rate});
   offset=end;
  }

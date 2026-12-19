@@ -1,0 +1,26 @@
+// Run with node evaluation/browser-audio.mjs (Node 22+).
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createAliases,voiceBank,render,rate} from '../docs/audio.js';
+const read=file=>readFileSync(new URL('../docs/'+file, import.meta.url));
+const bank=voiceBank(new Float32Array(read('aliases.wav').length/2-22),JSON.parse(read('aliases.json')));
+const alias=createAliases();
+const person=text=>alias({label:'Name',text});
+assert.equal(person('Maya Collins.'),'Person A');
+assert.equal(person('Alex Lee'),'Person B');
+assert.equal(person('maya collins'),'Person A');
+assert.equal(alias({label:'Phone number',text:'202-555-0147'}),'Number A');
+assert.equal(alias({label:'Phone number',text:'202 555 0147.'}),'Number A');
+for(let i=0;i<24;i++)assert.ok(bank(person('Test '+i)).length);
+assert.equal(person('New Person'),'Person AA');
+assert.ok(bank('Person AA').length);
+const input=new Float32Array(rate).fill(.4);
+const group={start:.25,end:.75,alias:'Person A'};
+const {pcm,marks:[mark]}=render(input,[group],'tone',bank);
+const tone=pcm.slice(Math.round(mark.start*rate),Math.round(mark.end*rate));
+assert.equal(tone.length,rate*.32);
+assert.equal(tone.filter((v,i)=>i&&tone[i-1]<=0&&v>0).length,320);
+const silent=render(input,[group],'silence',bank).pcm;
+assert.equal(silent.length,input.length);
+assert.ok(!silent.slice(rate*.25,rate*.75).some(Boolean));
+console.log('PASS alias reuse, letter rollover, 1 kHz beep and silence');

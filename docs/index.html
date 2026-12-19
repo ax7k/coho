@@ -10,17 +10,23 @@
 <header><div><strong><img src="mark.svg" width="34" alt="">hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
 <main>
 <div class="bar"><h1>Keep the message<span>.</span><br>Hide the details<span>.</span></h1>
-<div class="actions"><button id="demo">Use sample</button><button class="primary" id="open">Open audio</button><input id="file" type="file" accept="audio/*" hidden></div></div>
-<p>Click words to hide or restore them. Compare both versions, then save a new WAV.</p>
+<div class="actions"><button id="demo">Use sample</button><button id="open">Open audio</button><input id="file" type="file" accept="audio/*" hidden></div></div>
+<p>Choose a replacement, process the highlighted details, then listen and download.</p>
 <section id="panel" hidden>
-<div class="bar"><h2 id="title">Delivery voicemail</h2><div class="switch"><button id="before">Original</button><button id="after">Protected</button></div></div>
+<div class="bar"><h2 id="title">Delivery voicemail</h2><div class="switch"><button id="before">Original</button><button id="after">Processed</button></div></div>
 <div class="track"><canvas id="wave"></canvas><input id="seek" type="range" aria-label="Seek" min="0" step="0.01"></div>
 <audio id="sound"></audio>
-<div class="bar"><div class="actions"><button id="play" class="primary">▶ Play</button><button id="restart" aria-label="Play from start">↺</button><small id="clock"></small></div>
-<label>Replace with <select id="mode"><option value="voice">Spoken labels</option><option value="tone">Soft chime</option><option value="silence">Silence</option></select></label></div>
-<div class="bar line"><b id="count"></b><div class="actions"><button id="clear">Restore all</button><button id="all">Hide suggestions</button></div></div>
+<div class="bar"><div class="actions"><button id="play">▶ Play</button><button id="restart" aria-label="Play from start">↺</button><small id="clock"></small></div>
+<small id="listening"></small></div>
+<div class="bar line"><b id="count"></b><button id="clear">Restore all</button></div>
 <div dir="auto" id="words"></div>
-<div class="bar line"><div><b id="result" aria-live="polite"></b><p id="note"></p></div><button id="save" class="primary">Download WAV ↓</button></div>
+<div class="bar process">
+<label>Replace with <select id="mode"><option value="voice">Spoken aliases</option><option value="tone">Beep</option><option value="silence">Silence</option></select></label>
+<div class="actions">
+<button id="all" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span id="processLabel">Process audio</span></button>
+<button id="save" class="primary" hidden>Download WAV ↓</button>
+</div></div>
+<div class="summary"><div><b id="result"  aria-live="polite"></b><p id="note"></p></div></div>
 </section>
 <section class="lab">
 <div class="bar"><h2>Run Nano in your browser</h2><small id="backend">Checking device…</small></div>
@@ -28,6 +34,6 @@
 <div class="bar"><div class="actions"><select id="device" aria-label="Inference device"><option value="gpu">WebGPU · ~405 MB</option><option value="cpu">CPU · ~580 MB</option></select><button id="run">Transcribe sample</button><button id="cancel" hidden>Cancel</button></div><small>Up to 30 seconds · 15 MB</small></div>
 <progress id="progress" hidden></progress><p role="status" id="status"></p>
 </section>
-<p>Listen before sharing. Recognition can miss details or cut words short. Spoken labels and chimes change the recording length. Only silence preserves timing.</p>
-<footer>Fictional voicemail and labels voiced by Kokoro AI · <a href="classic.html">Classic demo</a> · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Full desktop editor</a></footer>
+<p>Listen before sharing. Recognition can miss details or cut words short. Spoken aliases and beeps change the recording length. Only silence preserves timing.</p>
+<footer>Fictional voicemail and aliases voiced by Kokoro AI · <a href="classic.html">Classic demo</a> · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Full desktop editor</a></footer>
 </main><script type="module" src="editor.js"></script></html>

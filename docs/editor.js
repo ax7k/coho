@@ -1,13 +1,13 @@
 import {findDetailSuggestions} from './details.js';
-import {render,rate,wav} from './audio.js';
+import {render,rate,wav,createAliases,voiceBank} from './audio.js';
 const $=id=>document.getElementById(id), sound=$('sound'), wave=$('wave');
-let worker,busy=false,serial=0,source,protectedAudio,preview,groups=[],original=false,url,voices,sample;
+let aliasFor,worker,busy=false,serial=0,source,protectedAudio,preview,groups=[],original=false,url,voices,sample;
 const seconds=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 const status=s=>$('status').textContent=s;
-async function decode(bytes){
+async function decode(bytes,limit=30.01){
  const ctx=new OfflineAudioContext(1,rate,rate);
  const audio=await ctx.decodeAudioData(bytes);
- if(audio.duration>30.01||audio.duration<.3)throw Error('Choose a clip between 0.3 and 30 seconds.');
+ if(audio.duration>limit||audio.duration<.3)throw Error('Choose a clip between 0.3 and 30 seconds.');
  const pcm=new Float32Array(audio.length);
  for(let c=0;c<audio.numberOfChannels;c++){
   const a=audio.getChannelData(c);
@@ -18,7 +18,7 @@ async function decode(bytes){
 async function fetchClip(name){
  const r=await fetch(name+'.wav');
  if(!r.ok)throw Error('Audio unavailable. Reload the page.');
- return decode(await r.arrayBuffer())
+ return decode(await r.arrayBuffer(),name==='aliases'?90:30.01)
 }
 function load(pcm,chunks,isDemo,ran){
  let prev=-1;
@@ -29,6 +29,7 @@ function load(pcm,chunks,isDemo,ran){
  if(!words.length)throw Error('No clear speech found. Try another recording.');
  const suggestions=findDetailSuggestions(words);
  groups=[];
+ aliasFor=createAliases();
  for(let i=0;i<words.length;i++){
   const hit=suggestions.find(x=>x.startIndex===i);
   const last=hit?.endIndex??i;
@@ -42,6 +43,7 @@ function load(pcm,chunks,isDemo,ran){
  $('info').textContent=ran?'Live word timings from Nano. Suggestions use local rules and may miss private details.':'This sample uses saved Nano timings. Run the model again or open a recording of your own. Audio stays in this tab.';
  $('words').replaceChildren();
  for(const g of groups){
+  if(g.suggested)g.alias=aliasFor(g);
   const btn=document.createElement('button');
   btn.classList.toggle('suggested',g.suggested);
   btn.onclick=()=>{g.hidden=!g.hidden;refresh()};
@@ -51,17 +53,26 @@ function load(pcm,chunks,isDemo,ran){
 }
 function refresh(){
  const hidden=groups.filter(g=>g.hidden),suggested=groups.filter(g=>g.suggested),mode=$('mode').value;
+ for(const g of hidden)g.alias??=aliasFor(g);
  protectedAudio=render(source,hidden,mode,voices);
- $('count').textContent=suggested.length+' suggested · '+hidden.length+' hidden';
- $('all').textContent=suggested.length?'Hide suggestions ('+suggested.length+')':'No suggestions';
- $('all').disabled=!suggested.some(g=>!g.hidden);
+ const pending=suggested.filter(g=>!g.hidden).length;
+ const manual=hidden.filter(g=>!g.suggested).length;
+ $('count').textContent=hidden.length
+  ? (suggested.length?(suggested.length-pending)+' of '+suggested.length+' details processed'+(manual?' · '+manual+' manual':''):manual+' manual edits')
+  : (pending?pending+(pending===1?' detail detected':' details detected'):'Select words to replace');
+ $('all').hidden=!pending;
+ $('processLabel').textContent=hidden.length?'Process remaining ('+pending+')':'Process audio';
+ $('save').hidden=$('clear').hidden=!hidden.length;
+ $('save').classList.toggle('primary',!pending);
  $('after').disabled=$('save').disabled=$('clear').disabled=!hidden.length;
- $('result').textContent=hidden.length?'Protected WAV ready · '+(protectedAudio.pcm.length/rate).toFixed(1)+' s':'Choose what to hide';
- $('note').textContent=hidden.length?'Play the protected version and check each edit before downloading.':'Purple marks suggestions. You can also hide any other word.';
+ $('result').textContent=hidden.length?'Processed WAV · '+(protectedAudio.pcm.length/rate).toFixed(1)+' s':'';
+ $('note').textContent=hidden.length?(pending?pending+' highlighted details remain audible.':'Listen to the processed track before sharing.'):'Click any word to replace it individually.';
  show(!hidden.length);
 }
 function show(before){
  original=before;
+ $('listening').textContent=before?($('save').disabled?'Original audio':'Original audio · private details audible'):'Processed audio';
+ $('listening').classList.toggle('warning',before&&!$('save').disabled);
  sound.pause();
  preview=before?{pcm:source,marks:[]}:protectedAudio;
  if(url)URL.revokeObjectURL(url);
@@ -74,7 +85,7 @@ function show(before){
   const mark=preview.marks.find(m=>m.g===g);
   g.a=mark?.start??g.start+shift;g.b=mark?.end??g.end+shift;
   shift=mark?.shift??shift;
-  const label=({Name:'Name withheld','Phone number':'Number withheld','Access code':'Code withheld'})[g.label]||'Redacted';
+  const label=({tone:'Beep',silence:'Silence'})[$('mode').value]||g.alias;
   g.btn.textContent=mark?'['+label+']'+(g.text.match(/[.!?؟]$/)?.[0]||''):g.text;
   g.btn.classList.toggle('hidden',!!mark);
   g.btn.setAttribute('aria-pressed',g.hidden);
@@ -180,8 +191,10 @@ async function init(){
  const gpu=adapter?.features.has('shader-f16');
  $('device').value=gpu?'gpu':'cpu';$('device').options[0].disabled=!gpu;
  $('backend').textContent=gpu?'WebGPU available':'CPU · WebAssembly';
- const [pcm,name,phone,code,detail,{result}]=await Promise.all(['voicemail','4','5','6','7'].map(fetchClip).concat(fetch('sample.json').then(r=>r.json())));
- voices={Name:name,'Phone number':phone,'Access code':code,Detail:detail};
+ const [pcm,bank,index,{result}]=await Promise.all([
+  fetchClip('voicemail'),fetchClip('aliases'),fetch('aliases.json').then(r=>r.json()),fetch('sample.json').then(r=>r.json())
+ ]);
+ voices=voiceBank(bank,index);
  sample={pcm,chunks:result.chunks};
  load(pcm,result.chunks,true,false);
  lock(false)
