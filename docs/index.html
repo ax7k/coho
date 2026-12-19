@@ -5,35 +5,33 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; media-src blob: 'self'; base-uri 'none'; form-action 'none'">
 <title>Hushcut · Private audio redaction</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="studio.css">
 <link rel="icon" href="mark.svg">
 <header><div><strong><img src="mark.svg" width="34" alt="">hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
 <main>
-<div class="bar"><h1>Keep the message<span>.</span><br>Hide the details<span>.</span></h1>
-<div class="actions"><button id="demo">Use sample</button><button id="open">Open audio</button><input id="file" type="file" accept="audio/*" hidden></div></div>
-<p>Choose a replacement, process the highlighted details, then listen and download.</p>
-<section id="panel" hidden>
-<div class="bar"><h2 id="title">Delivery voicemail</h2><div class="switch"><button id="before">Original</button><button id="after">Processed</button></div></div>
-<div class="track"><canvas id="wave"></canvas><input id="seek" type="range" aria-label="Seek" min="0" step="0.01"></div>
-<audio id="sound"></audio>
-<div class="bar"><div class="actions"><button id="play">▶ Play</button><button id="restart" aria-label="Play from start">↺</button><small id="clock"></small></div>
-<small id="listening"></small></div>
-<div class="bar line"><b id="count"></b><button id="clear">Restore all</button></div>
-<div dir="auto" id="words"></div>
-<div class="bar process">
-<label>Replace with <select id="mode"><option value="voice">Spoken aliases</option><option value="tone">Beep</option><option value="silence">Silence</option></select></label>
-<div class="actions">
-<button id="all" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span id="processLabel">Process audio</span></button>
-<button id="save" class="primary" hidden>Download WAV ↓</button>
+<section id="studio">
+<div class="bar">
+<div><h1>Keep the message.<br>Hide the details.</h1>
+<p>Record up to 30 seconds. Nano transcribes and replaces<br class="wide"> sensitive details when you stop. Audio stays in this tab.</p></div>
+<div class="record">
+<button id="mic" disabled><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><b id="micText">Record my voice</b></button>
+<div id="meter" hidden><meter id="level" min="0" max="1" aria-label="Microphone level"></meter><small id="time"></small></div>
 </div></div>
-<div class="summary"><div><b id="result"  aria-live="polite"></b><p id="note"></p></div></div>
+<div class="bar engine"><div>Cohere Transcribe 2 Nano <span>· 450M</span></div><label>First download <select id="device" aria-label="Inference device"><option value="gpu">WebGPU · ~405 MB</option><option value="cpu">CPU · ~580 MB</option></select></label></div>
+<div class="bar" id="feedback" hidden><div><p role="status" id="status"></p><progress id="progress" hidden></progress></div><button id="retry" hidden>Retry transcription</button><button id="cancel" hidden>Cancel</button></div>
 </section>
-<section class="lab">
-<div class="bar"><h2>Run Nano in your browser</h2><small id="backend">Checking device…</small></div>
-<p id="info">The sample starts with saved timings. Run Cohere Transcribe 2 Nano yourself or open a short recording. Audio stays in this tab.</p>
-<div class="bar"><div class="actions"><select id="device" aria-label="Inference device"><option value="gpu">WebGPU · ~405 MB</option><option value="cpu">CPU · ~580 MB</option></select><button id="run">Transcribe sample</button><button id="cancel" hidden>Cancel</button></div><small>Up to 30 seconds · 15 MB</small></div>
-<progress id="progress" hidden></progress><p role="status" id="status"></p>
+<section id="panel" hidden>
+<div class="bar title"><h2 id="title">Workplace confidentiality</h2><div class="actions"><small id="origin">Fictional HR briefing</small><button id="discard" hidden>Discard recording</button></div></div>
+<div id="original" class="card"></div>
+<div class="bar tools"><label>Replace with <select id="mode"><option value="tone" selected>Beep</option><option value="voice">Spoken aliases</option><option value="silence">Silence</option></select></label>
+<div class="actions"><button id="clear" hidden>Restore all</button><button id="all" class="primary">Process audio</button></div></div>
+<div id="processed" class="card" hidden></div>
+<div class="bar foot"><p id="note" role="status"></p><button id="save" class="primary" hidden>Download WAV ↓</button></div>
 </section>
-<p>Listen before sharing. Recognition can miss details or cut words short. Spoken aliases and beeps change the recording length. Only silence preserves timing.</p>
-<footer>Fictional voicemail and aliases voiced by Kokoro AI · <a href="classic.html">Classic demo</a> · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Full desktop editor</a></footer>
-</main><script type="module" src="editor.js"></script></html>
+<template id="track">
+<div class="bar"><h3></h3><small class="summary"></small></div>
+<div class="player"><button class="play" aria-label="Play">▶</button><div class="track"><canvas></canvas><input type="range" min="0" step=".01" value="0"></div><small class="clock"></small><audio preload="auto"></audio></div>
+<div class="words" dir="auto"></div>
+</template>
+<footer>Listen before sharing. Detection can miss words. Only silence preserves timing.<br>Fictional briefing voiced by Kokoro AI · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Desktop editor</a></footer>
+</main><script type="module" src="studio.js"></script></html>
