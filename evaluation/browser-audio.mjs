@@ -11,6 +11,18 @@ assert.equal(person('Alex Lee'),'Person B');
 assert.equal(person('maya collins'),'Person A');
 assert.equal(alias({label:'Phone number',text:'202-555-0147'}),'Number A');
 assert.equal(alias({label:'Phone number',text:'202 555 0147.'}),'Number A');
+// Every category has a kind with a recorded clip. A place keeps one alias, and an address is never taken for part of one.
+const other=createAliases();
+assert.equal(other({label:'Other name',text:'Burj Khalifa.'}),'Detail A');
+assert.equal(other({label:'Other name',text:'Khalifa’s'}),'Detail A');
+assert.equal(other({label:'Address',text:'12 Baker Street, London'}),'Detail B');
+assert.equal(other({label:'Other name',text:'London'}),'Detail C');
+assert.equal(other({label:'Date',text:'12/05/1990'}),'Detail D');
+assert.equal(other({label:'Web address',text:'www.zorvane.com'}),'Detail E');
+assert.equal(other({label:'Number',text:'+971 50 123 4567'}),'Number A');
+assert.equal(other({label:'Phone number',text:'+971.50.123.4567.'}),'Number A');
+assert.equal(other({label:'ID number',text:'N1234567'}),'Number B');
+for(const made of ['Detail E','Number B'])assert.ok(bank(made).length);
 for(let i=0;i<24;i++)assert.ok(bank(person('Test '+i)).length);
 assert.equal(person('New Person'),'Person AA');
 assert.ok(bank('Person AA').length);
