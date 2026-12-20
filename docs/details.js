@@ -1219,7 +1219,11 @@ export function findDetailSuggestions(words) {
       }
       // "extension 5 days" and "room 2 people" are measures, not an extension or a room.
       const measure = !closed && position < words.length && UNIT_WORDS.has(bare(words[position].word).toLowerCase());
-      if (valued && !measure && characters >= min && characters <= 34) add(label, [start, end]);
+      // The draft is checked while someone is still speaking, so a number at the very end may be unfinished:
+      // "my phone number is 05". It is flagged from its second digit. "Call me at 5" is a time, so that cue
+      // also needs the leading zero or plus of a phone number.
+      const unfinished = position >= words.length && (!/\b(?:at|on)$/.test(match[0]) || /^[+0]/.test(text.slice(start)));
+      if (valued && !measure && characters >= (unfinished ? Math.min(min, 2) : min) && characters <= 34) add(label, [start, end]);
     }
   }
 

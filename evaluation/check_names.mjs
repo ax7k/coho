@@ -162,6 +162,12 @@ const cases = [
   ["His licence plate is KA 01 AB 1234.", ["KA 01 AB 1234"]],
   ["I saw the car XKR 4821 outside.", [["XKR 4821", "ID number"]]],
 
+  // The draft is checked while someone is still speaking. A number that a cue announced is flagged before it is complete.
+  ["My phone number is 050", [["050", "Phone number"]]],
+  ["My phone number is 050 and that is all.", []],
+  ["Call me on 05", [["05", "Phone number"]]],
+  ["Call me at 5.", []],
+
   // Addresses.
   ["I live at 12 Baker Street, London.", [["12 Baker Street", "Address"], ["London", "Other name"]]],
   ["Deliver to 221B Baker Street.", ["221B Baker Street"]],
