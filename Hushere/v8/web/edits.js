@@ -1,5 +1,7 @@
 // A project contains mute geometry only. It grants no verification status.
-const FORMAT = "hushcut-edits-v1";
+const FORMAT = "hushere-edits-v1";
+// Edit files saved before the rename carry the earlier format name and still reopen.
+const FORMATS = [FORMAT, "hushcut-edits-v1"];
 const MAX = 3000;
 const digests = new WeakMap();
 
@@ -44,7 +46,7 @@ export async function loadEdits(track, file) {
   if (!file || !file.size || file.size > 512*1024) throw new Error("Choose a saved edit file up to 512 KiB.");
   let data;
   try { data = JSON.parse(await file.text()); } catch { throw new Error("This file is not readable JSON."); }
-  if (data?.format !== FORMAT || typeof data.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(data.sha256) ||
+  if (!FORMATS.includes(data?.format) || typeof data.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(data.sha256) ||
       !Number.isFinite(data.seconds))
     throw new Error("Choose a Hushere edits file. Export receipts cannot restore edits.");
   const rows = checkedRows(data.edits, track.buffer.duration);

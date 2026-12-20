@@ -12,7 +12,8 @@
   const demand = (ok,message) => { if (!ok) throw new Error(message); };
   const number = (value,lo,hi) => Number.isFinite(value) && value >= lo && value <= hi;
   function parseReceipt(data) {
-    demand(data?.schema === "hushcut.redaction-receipt" && data.version === 1,
+    // Receipts exported before the rename carry the earlier schema name and still verify.
+    demand(["hushere.redaction-receipt","hushcut.redaction-receipt"].includes(data?.schema) && data.version === 1,
       "Choose a version 1 Hushere receipt from an exported file.");
     const info = data.export, spec = data.audio, checks = data.verification?.audio;
     demand(["wav","mp4"].includes(info?.format) && Number.isSafeInteger(info.byteLength) && info.byteLength >= 44 &&

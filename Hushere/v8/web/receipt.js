@@ -3,7 +3,7 @@ export async function makeReceipt(blob, bytes, format, buffer, spans, transcript
   const sha256 = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   const rate = buffer.sampleRate;
   const receipt = {
-    schema: "hushcut.redaction-receipt",
+    schema: "hushere.redaction-receipt",
     version: 1,
     export: { format, byteLength: blob.size, sha256 },
     audio: { sampleRateHz: rate, channels: buffer.numberOfChannels, durationSeconds: buffer.duration },

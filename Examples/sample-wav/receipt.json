@@ -1,5 +1,5 @@
 {
-  "schema": "hushcut.redaction-receipt",
+  "schema": "hushere.redaction-receipt",
   "version": 1,
   "export": {
     "format": "wav",
