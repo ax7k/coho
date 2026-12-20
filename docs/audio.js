@@ -19,14 +19,19 @@ export function createAliases(){
  return g=>{
   // A swear word needs no identity. Every one is the same bleep.
   if(g.label==='Profanity')return 'bleep';
-  const kind=({Name:'Person','ID number':'Number','Phone number':'Number','Access code':'Code',
-   'Account number':'Account','Email address':'Email'})[g.label]||'Detail';
+  // Every label the detector returns has a kind here, and every kind has a recorded clip in aliases.wav.
+  // A place, an address, a date and a link are all "Detail": there is no clip for a narrower word yet.
+  const kind=({Name:'Person','ID number':'Number','Phone number':'Number',Number:'Number','Access code':'Code',
+   'Account number':'Account','Email address':'Email','Other name':'Detail',Address:'Detail',Date:'Detail',
+   'Web address':'Detail'})[g.label]||'Detail';
   if(!categories.has(kind))categories.set(kind,new Map());
   const ids=categories.get(kind);
   let key=g.text.normalize('NFKC').toLowerCase().trim().replace(/[.,!?،؟;:]+$/u,'');
-  if(['Number','Code','Account'].includes(kind))key=key.replace(/[ ()-]/g,'');
-  if(kind==='Person'){
-   // "Omar", "Omar's" and "Omar Hassan" are one person and share an alias.
+  if(['Number','Code','Account'].includes(kind))key=key.replace(/[ ().+-]/g,'');
+  // An address or a date is one piece, so "London" is never taken for part of "12 Baker Street, London".
+  else if(kind==='Detail'&&g.label!=='Other name')key=g.label+'#'+key.replace(/\s+/g,'_');
+  if(kind==='Person'||g.label==='Other name'){
+   // "Omar", "Omar's" and "Omar Hassan" are one person and share an alias. So do "Burj Khalifa" and "Khalifa".
    key=key.replace(/['’]s(?=\s|$)/g,'');
    const names=key.split(/\s+/);
    for(const [known,alias] of ids){
