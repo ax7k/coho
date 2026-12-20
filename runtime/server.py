@@ -18,8 +18,10 @@ from vision import Vision, read_input
 from matching import PairCache, ReviewModel
 
 BASE = 18748
-APPS = {"Hushcut": -8}
-ENGINES = {"Hushcut": Nano(), "Crosscheck": Aya()}
+APPS = {"Hushere": -8}
+# The app's earlier name. Old launchers pass it and an older copy that is still running reports it.
+FORMER = {"Hushcut": "Hushere"}
+ENGINES = {"Hushere": Nano(), "Crosscheck": Aya()}
 VISION = Vision()
 GPU = threading.Lock()
 PAIRS = PairCache()
@@ -180,7 +182,9 @@ def make_handler(app, version, port, catalog, agent_db=None):
                 return self.data({"error":"Use this app’s local address."},403)
             path = urlsplit(self.path).path
             if not app and path=="/guide.pdf":
-                guide=next(iter(sorted(ROOT.glob("Hushcut-and-Crosscheck-v[1-9].pdf"),reverse=True)),None)
+                # A guide that still has the earlier file name is served too.
+                guide=next(iter(sorted(ROOT.glob("Hushere-and-Crosscheck-v[1-9].pdf"),reverse=True) or
+                                sorted(ROOT.glob("Hushcut-and-Crosscheck-v[1-9].pdf"),reverse=True)),None)
                 if guide and guide.is_file() and guide.resolve().parent==ROOT.resolve():
                     return self.send_data(guide.read_bytes(),"application/pdf")
                 return self.data({"error":"The product guide is missing from this copy."},404)
@@ -211,7 +215,7 @@ def make_handler(app, version, port, catalog, agent_db=None):
             try:
                 route = urlsplit(self.path)
                 n = self.headers.get("Content-Length","")
-                limit = 5_800_000 if app=="Hushcut" else 120_000
+                limit = 5_800_000 if app=="Hushere" else 120_000
                 if extra:
                     limit = extra.limits.get(route.path,limit)
                 scan = app=="Crosscheck" and version>="v3" and route.path=="/api/import/scan"
@@ -226,7 +230,7 @@ def make_handler(app, version, port, catalog, agent_db=None):
                 if len(payload)!=int(n):
                     return self.data({"error":"Incomplete data."},400)
                 t = time.perf_counter()
-                if route.path=="/api/transcribe" and app=="Hushcut":
+                if route.path=="/api/transcribe" and app=="Hushere":
                     with GPU:
                         prepare_small_models()
                         result = engine.transcribe(payload,parse_qs(route.query).get("language",[None])[0])
@@ -259,8 +263,8 @@ def make_handler(app, version, port, catalog, agent_db=None):
                         image,kind = read_input(payload)
                         if VISION.model is None:
                             ENGINES["Crosscheck"].close()
-                            ENGINES["Hushcut"].model = None
-                            ENGINES["Hushcut"].device = "Local"
+                            ENGINES["Hushere"].model = None
+                            ENGINES["Hushere"].device = "Local"
                             free_gpu()
                         result = VISION.scan(image,kind)
                         if headers is not None:
@@ -289,7 +293,7 @@ def make_handler(app, version, port, catalog, agent_db=None):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("app",nargs="?",choices=list(APPS))
+    parser.add_argument("app",nargs="?",type=lambda name:FORMER.get(name,name),choices=list(APPS))
     parser.add_argument("version",nargs="?")
     parser.add_argument("--headless",action="store_true")
     parser.add_argument("--warm",action="store_true")
@@ -304,7 +308,7 @@ def main():
     try:
         with LOCAL.open(url(BASE)+"/api/status", timeout=.6) as r:
             current=json.load(r)
-        if current.get("app")=="Hushcut" and current.get("version")=="v8":
+        if current.get("app") in ("Hushere",*FORMER) and current.get("version")=="v8":
             launch()
             return
     except (OSError,ValueError):

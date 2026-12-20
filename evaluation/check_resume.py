@@ -14,7 +14,7 @@ def check_hush(page,out,fmt):
     p("#editFileOpen").click()
     edit=download(page,"#saveEdits")
     data=json.loads(edit.read_text("utf8"))
-    source=ROOT/("Hushcut/v8/web/sample."+fmt)
+    source=ROOT/("Hushere/v8/web/sample."+fmt)
     original=source.read_bytes()
     assert set(data)=={"format","edits","seconds","sha256"}
     assert data["sha256"]==hashlib.sha256(original).hexdigest()

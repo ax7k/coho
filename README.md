@@ -2,7 +2,7 @@
 <h1 align="center">hushere.</h1>
 <p align="center">Made with <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"><strong>Cohere Transcribe 2 Nano</strong></a> · 450M parameters · WebGPU / WebAssembly</p>
 <p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
-<p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
+<p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushere/v8/README.md">Editor guide</a></p>
 
 Say you recorded a support call and want to use it to train new agents. The refund part is useful, but the caller’s name and phone number shouldn’t go along with it. Hushere takes those out of the audio and the transcript, lets you listen to the before and after, and lets you put back anything it got wrong.
 
@@ -46,7 +46,7 @@ Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 
 3. **Save.** Keep your edits in a small file and carry on later.
 4. **Verify.** Every export comes with a receipt of what was muted.
 
-Try the [example WAV and receipt](Examples/sample-wav) with the [offline verifier](Hushcut/v8/Verify%20offline.html).
+Try the [example WAV and receipt](Examples/sample-wav) with the [offline verifier](Hushere/v8/Verify%20offline.html).
 
 ### Run the desktop editor
 
@@ -74,8 +74,8 @@ With Hushere running and Playwright installed in your test Python, run `python -
 
 ### Inside the editor
 
-[Python inference](runtime/engines.py) · [Waveform](Hushcut/v8/web/waveform.js) · [Edit restoration](Hushcut/v8/web/edits.js) · [Verification](Hushcut/v8/web/verify.js)
+[Python inference](runtime/engines.py) · [Waveform](Hushere/v8/web/waveform.js) · [Edit restoration](Hushere/v8/web/edits.js) · [Verification](Hushere/v8/web/verify.js)
 
-Independent portfolio project. The Nano model is distributed separately under Apache 2.0. Video handling uses [Mediabunny](Hushcut/v8/web/vendor/Mediabunny.md) under MPL 2.0.
+Independent portfolio project. The Nano model is distributed separately under Apache 2.0. Video handling uses [Mediabunny](Hushere/v8/web/vendor/Mediabunny.md) under MPL 2.0.
 
 Also built by [ax7k](https://github.com/ax7k) · [Crosscheck, a bilingual invoice investigation agent](https://github.com/ax7k/crosscheck)

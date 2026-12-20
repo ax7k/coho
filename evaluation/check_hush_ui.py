@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 import hashlib,wave,json,sys,time,re
 ROOT=Path(__file__).resolve().parents[1]
-FIX=ROOT/'Hushcut/v8/web/sample.wav'
+FIX=ROOT/'Hushere/v8/web/sample.wav'
 
 def long_example(dest,length,offsets):
     with wave.open(str(FIX)) as f:

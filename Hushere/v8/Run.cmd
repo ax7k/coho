@@ -1,3 +1,3 @@
 @echo off
-call "%~dp0..\..\Start here.cmd" Hushcut v8
+call "%~dp0..\..\Start here.cmd" Hushere v8
 
