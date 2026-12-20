@@ -35,7 +35,9 @@ Your audio never leaves the tab. The only download is the model itself, which yo
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
 
-Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 4060 Laptop GPU with WebGPU, the live transcript updated about once a second in a 41-second simulated recording. CPU mode was not timed. Automatic suggestions use local rules and can miss details. Names are suggested from a list of common given names and from cues such as “my colleague”, “Dr.” or “ask”, so an unusual name with no cue is missed. Swear words come from a fixed English list and are always bleeped, never voiced. [37 test sentences](evaluation/check_names.mjs) cover the rules. Click any other word to redact it. Spoken replacements are English. They and the beep shorten or extend the audio. The browser exports 24 kHz mono WAV.
+**What I measured.** I tested in desktop Edge. On an RTX 4060 laptop GPU with WebGPU, the live transcript refreshed about once a second through a 41-second recording, and stopping took 3.4 seconds. I haven’t timed CPU mode.
+
+**What it catches.** It flags people’s names, including ones it has never seen, from how they are written and used. It also flags places and organisations, phone, card, account and ID numbers in any grouping (read out as digits or spelled out in words), addresses, dates of birth, emails, links and handles. Swear words are always bleeped. Once a detail is flagged, every later mention of it is flagged too. [189 test sentences](evaluation/check_names.mjs) check these rules. Spoken aliases are in English, and the export is a 24 kHz mono WAV.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
 

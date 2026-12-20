@@ -11,7 +11,7 @@ in a loop, so a recording longer than the clip repeats the example. Screenshots 
 """
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
-import http.server, threading, functools, sys, time, tempfile
+import http.server, threading, functools, sys, time, tempfile, re
 
 root = Path(__file__).resolve().parents[1]
 docs = root / 'docs'
@@ -243,7 +243,8 @@ with sync_playwright() as w:
         dl.value.save_as(str(out / ('recording-' + mode + '.wav')))
 
     # Restoring names leaves numbers protected in both the transcript and export.
-    names = l('#my-categories button', has_text='Name')
+    # The chip reads "Name" followed by its count. An "Other name" chip must not match.
+    names = l('#my-categories button', has_text=re.compile(r'^Name\s*\d'))
     names.click()
     kept = l('#my-text').inner_text()
     assert 'Omar' in kept and 'Sarah' in kept and '4567' not in kept

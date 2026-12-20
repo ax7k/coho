@@ -1,5 +1,5 @@
-import {findDetailSuggestions} from './details.js';
-import {render,rate,wav,createAliases,voiceBank} from './audio.js';
+import {findDetailSuggestions} from './details.js?v=2';
+import {render,rate,wav,createAliases,voiceBank} from './audio.js?v=2';
 const $=id=>document.getElementById(id);
 const seconds=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 let worker,voices,session,pending,ready=false,serial=0;
