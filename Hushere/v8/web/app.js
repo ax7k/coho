@@ -1188,7 +1188,7 @@ ui.savePage.addEventListener("click",async ()=>{
   try {
     const file=await listeningPage(copy.blob,copy.captions,copy.intervals,copy.duration);
     if(copy!==listeningCopy || !ui.pageChecked.checked || !ui.captionDialog.open)return;
-    downloadBlob(file,"Hushcut-listening-page.html");
+    downloadBlob(file,"Hushere-listening-page.html");
     ui.pageStatus.textContent="Saved. Open the HTML file in your browser to check playback.";
   } catch (error) {
     if(copy===listeningCopy)ui.pageStatus.textContent=error.message || "Could not create this page.";
@@ -1197,7 +1197,7 @@ ui.savePage.addEventListener("click",async ()=>{
   }
 });
 ui.saveCaptions.addEventListener("click",()=>{
-  if (exportCaptions) downloadBlob(new Blob([exportCaptions.vtt],{type:"text/vtt;charset=utf-8"}),"hushcut-protected.vtt");
+  if (exportCaptions) downloadBlob(new Blob([exportCaptions.vtt],{type:"text/vtt;charset=utf-8"}),"hushere-protected.vtt");
 });
 ui.chooseFile.addEventListener("click", () => ui.file.click());
 ui.replaceFile.addEventListener("click", () => ui.file.click());
@@ -1424,7 +1424,7 @@ ui.reviewDialog.addEventListener("close", () => {
 });
 ui.export.addEventListener("click", () => void exportAudio());
 ui.receipt.addEventListener("click", () => {
-  if (exportReceipt) downloadBlob(exportReceipt, "hushcut-redaction-receipt.json");
+  if (exportReceipt) downloadBlob(exportReceipt, "hushere-redaction-receipt.json");
 });
 
 document.addEventListener("keydown", (event) => {
@@ -1485,7 +1485,7 @@ ui.saveEdits.addEventListener("click", async () => {
   try {
     const blob = await saveEdits(track, regions);
     if (token !== editRequest || track !== state.track || regions !== state.regions || !ui.editFileDialog.open) return;
-    downloadBlob(blob,"Hushcut-edits.json");
+    downloadBlob(blob,"Hushere-edits.json");
     ui.editsStatus.textContent = "Edits downloaded. Keep the original recording so you can reopen them.";
   } catch (e) {
     if (token === editRequest) ui.editsStatus.textContent = e.message;

@@ -35,7 +35,7 @@ def check_hush(page,out,fmt):
         upload(obj)
         expect(p("#editsStatus")).to_contain_text(msg)
         assert p("#applyEdits").is_hidden()
-    p("#pickEdits").set_input_files(dict(name="Hushcut-edits.json",mimeType="application/json",buffer=edit.read_bytes()))
+    p("#pickEdits").set_input_files(dict(name="Hushere-edits.json",mimeType="application/json",buffer=edit.read_bytes()))
     p("#applyEdits").wait_for()
     assert p("#editPreview li").count()==3
     p("#editFileDialog").screenshot(path=out/("edit-"+fmt+".png"))

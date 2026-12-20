@@ -46,7 +46,7 @@ export async function loadEdits(track, file) {
   try { data = JSON.parse(await file.text()); } catch { throw new Error("This file is not readable JSON."); }
   if (data?.format !== FORMAT || typeof data.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(data.sha256) ||
       !Number.isFinite(data.seconds))
-    throw new Error("Choose a Hushcut edits file. Export receipts cannot restore edits.");
+    throw new Error("Choose a Hushere edits file. Export receipts cannot restore edits.");
   const rows = checkedRows(data.edits, track.buffer.duration);
   if (Math.abs(track.buffer.duration - data.seconds) > .001 || (await fingerprint(track.original)) !== data.sha256)
     throw new Error("This edit file belongs to a different recording. Open the exact original file.");

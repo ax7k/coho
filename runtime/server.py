@@ -321,7 +321,7 @@ def main():
             server=ThreadingHTTPServer(("127.0.0.1",port),handler)
             servers.append(server)
             threading.Thread(target=server.serve_forever,daemon=True).start()
-        print("Hushcut running. Keep this window open. Ctrl+C stops all apps.",flush=True)
+        print("Hushere running. Keep this window open. Ctrl+C stops all apps.",flush=True)
         launch()
         if args.warm:
             for app in APPS:

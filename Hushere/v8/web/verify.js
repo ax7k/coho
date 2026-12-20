@@ -13,7 +13,7 @@
   const number = (value,lo,hi) => Number.isFinite(value) && value >= lo && value <= hi;
   function parseReceipt(data) {
     demand(data?.schema === "hushcut.redaction-receipt" && data.version === 1,
-      "Choose a version 1 Hushcut receipt from an exported file.");
+      "Choose a version 1 Hushere receipt from an exported file.");
     const info = data.export, spec = data.audio, checks = data.verification?.audio;
     demand(["wav","mp4"].includes(info?.format) && Number.isSafeInteger(info.byteLength) && info.byteLength >= 44 &&
       /^[a-f0-9]{64}$/.test(info.sha256), "The receipt has an invalid file description or hash.");
@@ -104,7 +104,7 @@
       if(request!==version)return;
       const limited=offline && info.format==="mp4";
       status.dataset.state=limited?"limited":"ok";
-      status.textContent=limited?"File matches. Open Hushcut to check the MP4 audio.":"File and mute intervals match";
+      status.textContent=limited?"File matches. Open Hushere to check the MP4 audio.":"File and mute intervals match";
       const seconds=spans.reduce((sum,[a,b])=>sum+(b-a)/spec.sampleRateHz,0);
       row("Recording",info.format.toUpperCase()+" · "+spec.durationSeconds.toFixed(2)+" s");
       row("Audio check",limited?"Fingerprint only":info.format==="wav"?"Zero PCM samples in each mute":"One AAC track · peak below 0.0005 in each mute");
