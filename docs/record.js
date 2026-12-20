@@ -280,7 +280,7 @@ let inflight,warmClip;
 const device=()=>$('device').value==='gpu';
 function state(phase){
  const busy=phase!=='idle',recording=phase==='recording';
- // The backdrop reads this to move a little more while recording.
+ // The backdrop reads this and holds still while the model is busy.
  document.documentElement.dataset.phase=phase;
  $('device').disabled=busy;$('mic').disabled=busy&&!recording;
  $('micText').textContent=recording?'Stop & process':phase==='working'?'Processing…':phase==='asking'?'Connecting…':phase==='loading'?'Preparing Nano…':'Record my voice';

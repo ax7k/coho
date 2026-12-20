@@ -199,9 +199,11 @@ input[type=range]{opacity:0;cursor:pointer}
 .foot:has(.save:not([hidden])){margin-top:12px}
 
 /* Try it yourself */
-#studio{position:relative;isolation:isolate;overflow:hidden;margin-top:24px;scroll-margin-top:15px;padding:28px 34px 20px;border-radius:28px;color:white;
- background:linear-gradient(112deg,#231446,#41258c 72%,#5933bd)}
-#studio canvas.backdrop{position:absolute;z-index:-1}
+/* The panel's colour is painted twice: solid underneath the backdrop, and as a see-through coat over it.
+   The flow passes between the two, so it shows through the panel without changing the panel's colour. */
+#studio{position:relative;margin-top:24px;scroll-margin-top:15px;padding:28px 34px 20px;border-radius:28px;color:white;
+ background:linear-gradient(112deg,#23144680,#41258c80 72%,#5933bd80)}
+#studio:before{content:'';position:absolute;inset:0;z-index:-3;border-radius:inherit;background:linear-gradient(112deg,#231446,#41258c 72%,#5933bd)}
 #studio h1{font-size:32px}
 #studio p{color:#ede8ff;margin-top:10px}
 #studio .bar:first-child{gap:18px}
