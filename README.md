@@ -41,12 +41,12 @@ Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 
 
 ### How the desktop editor works
 
-1. **Transcribe locally.** [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) (450M parameters) returns word timings. The editor splits longer recordings near quiet passages and can retry a failed section.
-2. **Review the sound.** Search for repeated phrases, adjust individual boundaries and switch between original and protected playback. Suggestions can miss words. Listen on both sides of every cut.
-3. **Keep editing.** Save a small JSON file containing timings and a fingerprint of the original. Reopen it with the matching recording. The edit file omits speech, transcript and filename.
-4. **Verify the export.** Compare the file fingerprint with its receipt and check the listed mute intervals. Try the [example WAV and receipt](Examples/sample-wav) with the [offline verifier](Hushcut/v8/Verify%20offline.html) after downloading the repo.
+1. **Transcribe.** Nano times every word, on your machine.
+2. **Listen.** Compare the original with the protected version and adjust any cut.
+3. **Save.** Keep your edits in a small file and carry on later.
+4. **Verify.** Every export comes with a receipt of what was muted.
 
-> **Review before sharing.** Verification only covers the listed ranges. A receipt cannot establish that all private speech was found. MP4 pictures stay visible. Check captions and frames separately.
+Try the [example WAV and receipt](Examples/sample-wav) with the [offline verifier](Hushcut/v8/Verify%20offline.html).
 
 ### Run the desktop editor
 
@@ -62,11 +62,11 @@ cd hushcut
 
 [Setup options](setup/README.md) · [Open the local sample](http://127.0.0.1:18748/#sample)
 
-The installer downloads about 920 MB of model files plus the Python environment. After setup, inference stays on the machine. The editor supports up to 15 minutes of audio or 3 minutes of H.264/AAC MP4.
+Setup downloads about 920 MB of model files and a Python environment. After that everything runs on your machine. The editor takes up to 15 minutes of audio, or 3 minutes of H.264/AAC MP4.
 
 ### How I tested the desktop export
 
-On an RTX 4060 Laptop GPU, I repeated one synthetic voicemail 45 times over 15 minutes. The test opened the resulting WAV, checked its SHA-256 against the receipt and read the PCM samples in every listed range. **All 135 selected intervals were silent.** This measures export behavior on repeated audio. It cannot predict recognition accuracy on unfamiliar voices.
+To test the export I made a 15-minute recording by repeating one synthetic voicemail 45 times, on an RTX 4060 laptop GPU. The test then opened the exported WAV, checked its SHA-256 against the receipt and read the samples in every range the receipt lists. **All 135 were silent.**
 
 [Measured result](evaluation/dense-v8.json) · [Export test](evaluation/check_dense.py) · [Restore tests](evaluation/check_resume.py)
 
