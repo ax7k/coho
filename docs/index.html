@@ -4,16 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; media-src blob: 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
-<title>Hushcut · Private audio redaction</title>
+<title>Hushere · Private audio redaction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&amp;display=swap">
-<link rel="stylesheet" href="record.css?v=10">
+<link rel="stylesheet" href="record.css?v=15">
 <link rel="icon" href="mark.svg?v=5">
-<header><div><strong><svg class="mark" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ink" x2=".8" y2="1"><stop stop-color="#8355ff"/><stop offset="1" stop-color="#4021aa"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#ink)"/><g fill="none" stroke="white" stroke-width="4.5" stroke-linecap="round"><path d="M9 21v6"/><path d="M16.5 11v26"/><path d="M24 20v8" stroke="#7ff9cf" stroke-width="5"/><path d="M31.5 14v20"/><path d="M39 21v6"/></g></svg>hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
+<header><div><strong><svg class="mark" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ink" x2=".8" y2="1"><stop stop-color="#8355ff"/><stop offset="1" stop-color="#4021aa"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#ink)"/><g fill="none" stroke="white" stroke-width="4.5" stroke-linecap="round"><path d="M9 21v6"/><path d="M16.5 11v26"/><path d="M24 20v8" stroke="#7ff9cf" stroke-width="5"/><path d="M31.5 14v20"/><path d="M39 21v6"/></g></svg>hushere<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
 <main>
-<div class="intro"><small>SPEECH REDACTION IN YOUR BROWSER</small><h1>Share the recording. <span>Leave the private details out.</span></h1>
-<p>Hushcut finds names, numbers, codes and swear words in speech and replaces them with a beep, an alias or silence. You get the redacted audio and the redacted text.</p></div>
+<div class="intro"><a class="credit" href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano" target="_blank" rel="noopener noreferrer">Made with <b>Cohere Transcribe 2 Nano</b><span>450M</span></a><h1>Share the recording. <span>Leave the private details out.</span></h1>
+<p>Hushere finds names, numbers, codes and swear words in speech and replaces them with a beep, an alias or silence. You get the redacted audio and the redacted text.</p></div>
 <div id="examples" class="examples" role="group" aria-label="Example recordings"><span>Examples</span></div>
 <section id="panel" hidden>
 <div class="bar title"><h2 id="title"></h2><div class="actions"><small id="origin">Fictional example</small><button id="discard" hidden>Discard recording</button></div></div>
@@ -47,4 +47,4 @@
 </section>
 <div id="review"></div>
 <footer>Listen and read before sharing. Detection can miss words. Only silence preserves timing.<br>Fictional example voiced by Kokoro AI · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Desktop editor</a></footer>
-</main><script type="module" src="record.js?v=10"></script><script type="module" src="backdrop.js?v=10"></script></html>
+</main><script type="module" src="record.js?v=11"></script><script type="module" src="backdrop.js?v=14"></script></html>

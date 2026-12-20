@@ -1,15 +1,18 @@
 <p align="center"><img src="docs/mark.svg" width="56" alt=""></p>
-<h1 align="center">Hushcut</h1>
+<h1 align="center">hushere.</h1>
+<p align="center">Made with <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"><strong>Cohere Transcribe 2 Nano</strong></a> · 450M parameters · WebGPU / WebAssembly</p>
 <p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
 <p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
 
-Hushcut is a local audio redaction editor for voice notes and screen recordings. Select words in a transcript, fine-tune the mute on a waveform, then check the exported audio before sharing it. The browser version finds names, numbers, codes and swear words in speech, replaces them with a beep, an alias or silence, and gives you the redacted audio and the redacted text.
+Keep the refund conversation. Remove the caller’s name and phone number. Hushere lets you hear the difference, restore a single detail or a whole category, and copy a transcript with consistent aliases.
+
+**How it works** — Nano transcribes microphone audio and times each word in your browser. Local rules suggest what to redact. You decide what stays in the audio and text. The examples load with saved timings so you can try them without downloading the model.
 
 [![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
 ### Try it in 20 seconds
 
-[Open Hushcut](https://ax7k.github.io/hushcut/), pick an example and choose **Process audio**. In each one the words were said for a reason, and the next audience has no use for them.
+[Open Hushere](https://ax7k.github.io/hushcut/), pick an example and choose **Process audio**. In each one the words were said for a reason, and the next audience has no use for them.
 
 | Example | Who gets it | What is replaced |
 | --- | --- | --- |
@@ -23,9 +26,9 @@ One recording card shows the change in place. Each detail is struck through besi
 
 1. Choose **Record my voice**. The first press downloads Nano, then asks for the microphone. Say something with made-up details, like “Ask my colleague Ahmed to call me on 050 123 4567.”
 2. Follow the live transcript while you speak. There is no 30-second cutoff. Recording ends when you choose **Stop & process**, or at ten minutes.
-3. Hushcut releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the redacted text or download the processed WAV. Click any word to add or undo a replacement.
+3. Hushere releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the redacted text or download the processed WAV. Click any word to add or undo a replacement.
 
-The examples use saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the desktop editor for existing files and recordings over ten minutes.
+The examples use saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the Hushcut v8 desktop editor for existing files and recordings over ten minutes.
 
 | Browser engine | Model format | Approximate first download, including runtime |
 | --- | --- | --- |

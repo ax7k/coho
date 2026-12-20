@@ -247,7 +247,7 @@ $('clear').onclick=()=>{const restore=groups.some(g=>g.hidden);
 $('mode').onchange=refresh;
 $('save').onclick=()=>{
  if(!protectedAudio)return;
- const link=document.createElement('a');link.download='hushcut-processed.wav';
+ const link=document.createElement('a');link.download='hushere-processed.wav';
  link.href=URL.createObjectURL(wav(protectedAudio.pcm));link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 };

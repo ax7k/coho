@@ -1,4 +1,4 @@
-/* Hushcut page.
+/* Hushere page.
    Type is Google Sans. Every control shares one spring curve, so a press squashes and settles the same way everywhere. */
 :root{
  --ink:#211b34;--soft:#575069;--line:#e4e0ee;--page:#f6f5fa;
@@ -15,11 +15,10 @@ body{margin:0;color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:
 ::selection{background:#d8ccff}
 [hidden]{display:none!important}
 
-/* Backdrop band and grain, drawn by backdrop.js */
+/* Violet light and static grain. */
 canvas,input[type=range]{width:100%;height:100%;position:absolute;inset:0;margin:0}
 canvas.backdrop,canvas.grain{position:fixed;pointer-events:none}
-/* A light blur hides the coarse grid the shape is drawn on. */
-canvas.backdrop{z-index:-2;filter:blur(2px)}
+canvas.backdrop{z-index:-2}
 canvas.grain{z-index:-1}
 
 /* Frame */
@@ -110,8 +109,14 @@ button.primary{color:white;border-color:transparent;padding:13px 24px;font-size:
 
 /* Intro and example chips */
 .intro{padding-top:6px}
-.intro small{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 12px 5px 10px;border-radius:999px;background:white;border:1px solid var(--line);font-size:11.5px;font-weight:600;letter-spacing:.07em;color:#544d68}
-.intro small:before{content:'';width:7px;height:7px;border-radius:50%;background:#2ec7a0}
+.credit{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;margin-bottom:14px;
+ border:1px solid var(--line);border-radius:999px;background:#ffffffed;font-size:13px;font-weight:500;color:var(--soft)}
+.credit:before{content:'';width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--violet)}
+.credit b{font-weight:700;color:var(--deep)}
+.credit span{border-left:1px solid var(--line);padding-left:9px;margin-left:5px;font-size:12px;font-weight:600}
+.credit:hover{border-color:#b6a6ec;text-decoration:none}
+.credit:hover b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px){.credit{font-size:12px;padding-inline:9px}.credit span{display:none}}
 .intro span{color:#5836c4}
 .intro p{font-size:16px;margin-top:14px;max-width:78ch}
 .examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
@@ -264,3 +269,4 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-si
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition-duration:.01ms!important}
 }
+@media(max-width:350px){header a{margin-right:0;padding-inline:4px}}
