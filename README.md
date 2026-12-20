@@ -4,21 +4,21 @@
 <p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
 <p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
 
-Keep the refund conversation. Remove the caller’s name and phone number. Hushere lets you hear the difference, restore a single detail or a whole category, and copy a transcript with consistent aliases.
+Say you recorded a support call and want to use it to train new agents. The refund part is useful, but the caller’s name and phone number shouldn’t go along with it. Hushere takes those out of the audio and the transcript, lets you listen to the before and after, and lets you put back anything it got wrong.
 
-**How it works** — Nano transcribes microphone audio and times each word in your browser. Local rules suggest what to redact. You decide what stays in the audio and text. The examples load with saved timings so you can try them without downloading the model.
+**How it works.** It runs in your browser. Cohere’s Transcribe 2 Nano turns the speech into text and says when each word starts and ends. A set of rules I wrote then flags names, numbers and swearing for redaction. You have the final say: click any word to redact it or bring it back. The three examples come with their timings saved, so you can try them straight away without downloading the model.
 
 [![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
 ### Try it in 20 seconds
 
-[Open Hushere](https://ax7k.github.io/hushcut/), pick an example and choose **Process audio**. In each one the words were said for a reason, and the next audience has no use for them.
+[Open Hushere](https://ax7k.github.io/hushcut/), pick an example and press **Process audio**.
 
 | Example | Who gets it | What is replaced |
 | --- | --- | --- |
-| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number. The agent needed them to verify her. Trainees don’t. |
-| **AI prompt** | An assistant drafting an email | The colleague’s name, a second name and a phone number. The email needs them. The assistant doesn’t. |
-| **Podcast clip** | Listeners, once it is published | Three swear words. They are blurred on screen from the start and bleeped in the audio. |
+| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number, which she gave to verify her identity. With them redacted, the call is safe to use for training. |
+| **AI prompt** | An assistant drafting an email | Two names and a phone number. They belong in the email, but the assistant can draft it with placeholders and you fill them in afterwards. |
+| **Podcast clip** | Listeners, once it is published | Three swear words, blurred in the transcript and bleeped in the audio. |
 
 One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Under **Redact**, toggle a category to keep or replace all its matches in this clip. Select one highlighted detail in the recording to change only that occurrence. Counts show how many matches are redacted. Restored details return to both audio and copied text. Each new recording starts fresh.
 

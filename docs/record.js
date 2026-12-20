@@ -12,11 +12,11 @@ function status(s){
 // Each example has to hold up: the words were said for a reason, and the next audience has no use for them.
 const examples=[
  {id:'call',label:'Training call',title:'A call kept as a training example',
-  why:'The agent needed the caller’s name and number to verify her before opening the account. New agents learning how a refund is handled don’t.'},
+  why:'The caller’s verification details are redacted, so the call is safe to use for training new agents.'},
  {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',
-  why:'The email needs your colleague’s name and your phone number. The assistant doesn’t, so it can write around placeholders.'},
+  why:'Your colleague’s name and your phone number belong in the email, but the assistant can write it without knowing them. It gets placeholders and you fill in the rest.'},
  {id:'podcast',label:'Podcast clip',title:'A podcast clip before it is published',
-  why:'The story is worth publishing. The swearing isn’t, so those words stay blurred here and are bleeped in the audio.'},
+  why:'It’s a good story with a bit too much swearing for a public episode. Those words are blurred here and bleeped in the audio.'},
 ];
 const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 // "2 details and 3 swear words"
