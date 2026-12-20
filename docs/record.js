@@ -276,14 +276,26 @@ copier($('copy'),$('text'),'Copy text');
  return {load,discard}
 }
 const sample=editor(true),personal=editor(false);
-let inflight,warmClip;
+let inflight,warmClip,stored=false;
 const device=()=>$('device').value==='gpu';
+// Whether this browser already holds the model files for the chosen engine, so that loading needs no download.
+async function held(){
+ try{
+  if(!await caches.has('transformers-cache'))return false;
+  const part=device()?'_q4f16.onnx':'_q4.onnx',keys=await (await caches.open('transformers-cache')).keys();
+  return keys.some(k=>k.url.includes('cohere-transcribe-2.0-nano-ONNX')&&k.url.includes(part));
+ }catch{return false}
+}
 function state(phase){
  const busy=phase!=='idle',recording=phase==='recording';
+ // The button always names what a press will do. Until the model is in this browser, that is a download.
+ const fetching=!ready&&!stored;
  // The backdrop reads this and holds still while the model is busy.
  document.documentElement.dataset.phase=phase;
  $('device').disabled=busy;$('mic').disabled=busy&&!recording;
- $('micText').textContent=recording?'Stop & process':phase==='working'?'Processing…':phase==='asking'?'Connecting…':phase==='loading'?'Preparing Nano…':'Record my voice';
+ $('micText').textContent=recording?'Stop & process':phase==='working'?'Processing…':phase==='asking'?'Connecting…'
+  :phase==='loading'?(fetching?'Downloading model…':'Loading model…'):fetching?'Download model · '+(device()?405:580)+' MB':'Record my voice';
+ $('mic').classList.toggle('get',fetching&&(phase==='idle'||phase==='loading'));
  $('mic').classList.toggle('on',recording);
  $('live').hidden=!recording&&phase!=='working';
  $('retry').hidden=busy||!pending;
@@ -313,8 +325,8 @@ async function infer(pcm){
  return request(samples)
 }
 async function prepare(){
- const id=++serial;
- state('loading');status('Loading Nano locally. The microphone stays off until it is ready.');
+ const id=++serial,had=stored;
+ state('loading');status(had?'Loading Nano. The microphone stays off until it is ready.':'Downloading Nano to this browser. Nothing is recorded yet.');
  try{
   const size=device()?375:548;
   worker=new Worker('stream.js',{type:'module'});
@@ -323,7 +335,7 @@ async function prepare(){
    if(d.mb!==undefined){
     if(!ready){
      $('progress').value=Math.min(.99,d.mb/size);
-     status(d.mb>=size-5?'Warming up Nano…':'Loading Nano · '+d.mb+' MB of about '+size+' MB');
+     status(d.mb>=size-5?'Warming up Nano…':(had?'Loading':'Downloading')+' Nano · '+d.mb+' MB of about '+size+' MB');
     }
     return
    }
@@ -333,10 +345,11 @@ async function prepare(){
   };
   await infer(warmClip);
   if(id!==serial)return;
-  ready=true;
-  // One press should lead to recording. If the tab was left during the download, wait for a second press.
-  if(document.visibilityState==='visible')return record();
-  state('idle');status('Nano is ready. Press Record my voice to begin.');
+  ready=stored=true;
+  // A press on Record my voice leads straight to recording. A press on Download model only downloads:
+  // the button then changes to Record my voice and waits. The same if the tab was left meanwhile.
+  if(had&&document.visibilityState==='visible')return record();
+  state('idle');status('Nano is ready. Press Record my voice to start.');
  }catch{
   if(id!==serial)return;
   terminate();state('idle');status('Nano could not start. Check your connection or try CPU mode.')
@@ -359,7 +372,7 @@ function cancel(){
 }
 $('cancel').onclick=()=>{cancel();status('Cancelled. No audio was saved.')};
 addEventListener('pagehide',cancel);
-$('device').onchange=()=>{terminate();state('idle');status('')};
+$('device').onchange=async()=>{terminate();status('');stored=await held();state('idle')};
 $('retry').onclick=()=>finalize(pending);
 $('mic').onclick=()=>session?finish(session):ready?record():prepare();
 
@@ -377,15 +390,15 @@ function draw(s,peak){
 function display(chunks){
  const words=chunks.map(c=>({word:c.text,start:c.timestamp[0],end:c.timestamp[1]}));
  if(!words.length)return;
- const draft=$('draft'),hits=findDetailSuggestions(words);
+ const draft=$('draft'),hits=findDetailSuggestions(words),alias=createAliases();
  draft.replaceChildren();
  for(let i=0;i<words.length;i++){
   const hit=hits.find(h=>h.startIndex===i);
   if(hit){
-   const mark=document.createElement('mark');
-   mark.textContent=words.slice(i,hit.endIndex+1).map(w=>w.word).join(' ');
-   mark.classList.toggle('veil',hit.label==='Profanity');
-   draft.append(mark,' ');i=hit.endIndex;
+   // Redaction happens as you speak: the draft shows a detail's placeholder, never the detail itself.
+   const mark=document.createElement('mark'),text=words.slice(i,hit.endIndex+1).map(w=>w.word).join(' ');
+   mark.textContent='['+alias({label:hit.label,text})+']';
+   draft.append(mark,(text.match(trailing)?.[0]||'')+' ');i=hit.endIndex;
   }else draft.append(words[i].word+' ')
  }
  draft.scrollTop=draft.scrollHeight;
@@ -401,9 +414,34 @@ function range(s,from,to){
 function shifted(chunks,offset){
  return chunks.map(c=>({text:c.text,timestamp:c.timestamp.map(t=>t+offset/rate)}))
 }
+// A section owns the words whose midpoint falls inside it.
+function own(words,chunks,a,b){
+ for(const c of chunks){
+  const mid=(c.timestamp[0]+c.timestamp[1])*rate/2;
+  if(mid>=a&&mid<b&&c.timestamp[0]>=(words.at(-1)?.timestamp[0]??0))words.push(c);
+ }
+}
+// Settle each finished section while the recording goes on, with the same cuts and context as the final check.
+// Stopping then leaves only the last few seconds to check, however long the recording was.
+async function settle(s){
+ const a=s.settled,b=a+quiet(range(s,a,a+22*rate+1440),0),start=Math.max(0,a-rate),slice=range(s,start,b+rate);
+ if(!slice.some(v=>Math.abs(v)>.003)){s.settled=b;return}
+ s.preview=infer(slice);
+ try{
+  const chunks=await s.preview;
+  if(s.id!==serial)return;
+  own(s.final,shifted(chunks,start),a,b);
+  s.settled=b;
+ }catch{
+  // Leave the rest for the check at stop instead of trying again on every block.
+  s.stuck=true;
+ }finally{s.preview=null}
+}
 // Each pass revises the current phrase. Never queue stale interim requests.
 async function partial(s){
- if(s.preview||s.finishing||s.used-s.last<rate*.9)return;
+ if(s.preview||s.finishing)return;
+ if(!s.stuck&&s.used-s.settled>24*rate)return settle(s);
+ if(s.used-s.last<rate*.9)return;
  const end=s.used;
  const start=Math.max(0,end-rate*8);
  const part=range(s,start,end);
@@ -426,7 +464,7 @@ async function record(){
  const id=++serial;
  try{
   const ctx=new AudioContext({sampleRate:rate});
-  const s=session={ctx,id,blocks:[],used:0,last:0,levels:[],words:[]};
+  const s=session={ctx,id,blocks:[],used:0,last:0,levels:[],words:[],settled:0,final:[]};
   await ctx.resume();
   if(id!==serial)return;
   const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
@@ -449,7 +487,7 @@ async function record(){
   stream.getAudioTracks()[0].onended=()=>finish(s);
   s.input.connect(s.node).connect(ctx.destination);
   clearLive();$('time').textContent='0:00';$('draft').textContent='Listening…';
-  state('recording');status('Draft updates as you speak. Highlighted details will be checked again when you stop.');
+  state('recording');status('Details are redacted as you speak. The audio is cut to match when you stop.');
   $('studio').scrollIntoView({block:'center'});
  }catch(e){
   if(id!==serial)return;
@@ -473,35 +511,34 @@ async function collected(s){
   clearLive();state('idle');status('No speech captured. Check the microphone and try again.');return
  }
  pending=range(s,0,s.used);s.blocks=[];
- finalize(pending)
+ finalize(pending,s.final,s.settled)
 }
 // Prefer quiet boundaries. Use context on both sides of each cut and own words by midpoint.
-function boundary(pcm,a){
- if(pcm.length-a<=24*rate)return pcm.length;
- let quiet=Infinity,cut=a+21*rate;
+// The quietest point 18 to 22 seconds after a.
+function quiet(pcm,a){
+ let least=Infinity,cut=a+21*rate;
  for(let i=a+18*rate;i<a+22*rate;i+=480){
   let energy=0;
   for(let j=i-1440;j<i+1440;j+=4)energy+=pcm[j]*pcm[j];
-  if(energy<quiet){quiet=energy;cut=i}
+  if(energy<least){least=energy;cut=i}
  }
  return cut
 }
-async function finalize(pcm){
+const boundary=(pcm,a)=>pcm.length-a<=24*rate?pcm.length:quiet(pcm,a);
+// Checks from sample `from` on, keeping the words already settled before it. A retry starts over from zero.
+async function finalize(pcm,settled=[],from=0){
  const id=++serial;
  state('working');pause();
  try{
-  const words=[];
-  for(let a=0;a<pcm.length;){
+  const words=settled.slice();
+  for(let a=from;a<pcm.length;){
    const b=boundary(pcm,a),start=Math.max(0,a-rate),end=Math.min(pcm.length,b+rate);
    status('Checking the final transcript · '+seconds(b/rate)+' of '+seconds(pcm.length/rate));
    const slice=pcm.slice(start,end);
    if(slice.some(v=>Math.abs(v)>.003)){
     const chunks=await infer(slice);
     if(id!==serial)return;
-    for(const c of shifted(chunks,start)){
-     const mid=(c.timestamp[0]+c.timestamp[1])*rate/2;
-     if(mid>=a&&mid<b&&c.timestamp[0]>=(words.at(-1)?.timestamp[0]??0))words.push(c);
-    }
+    own(words,shifted(chunks,start),a,b);
    }
    a=b;$('progress').value=b/pcm.length;
   }
@@ -533,6 +570,7 @@ async function init(){
  }
  await choose(examples[0]);
  warmClip=(await examples[0].loaded)[0].slice(0,rate*3);
+ stored=await held();
  state('idle')
 }
 let chosen;

@@ -6,7 +6,7 @@
 
 Say you recorded a support call and want to use it to train new agents. The refund part is useful, but the caller’s name and phone number shouldn’t go along with it. Hushere takes those out of the audio and the transcript, lets you listen to the before and after, and lets you put back anything it got wrong.
 
-**How it works.** It runs in your browser. Cohere’s Transcribe 2 Nano turns the speech into text and says when each word starts and ends. A set of rules I wrote then flags names, numbers and swearing for redaction. You have the final say: click any word to redact it or bring it back. The three examples come with their timings saved, so you can try them straight away without downloading the model.
+**How it works.** It runs in your browser. Cohere’s Transcribe 2 Nano turns the speech into text and says when each word starts and ends. Hushere then flags the private details for redaction. You have the final say: click any word to redact it or bring it back. The three examples come with their timings saved, so you can try them straight away without downloading the model.
 
 [![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushcut/)
 
@@ -20,15 +20,15 @@ Say you recorded a support call and want to use it to train new agents. The refu
 | **AI prompt** | An assistant drafting an email | Two names and a phone number. They belong in the email, but the assistant can draft it with placeholders and you fill them in afterwards. |
 | **Podcast clip** | Listeners, once it is published | Three swear words, blurred in the transcript and bleeped in the audio. |
 
-One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Under **Redact**, toggle a category to keep or replace all its matches in this clip. Select one highlighted detail in the recording to change only that occurrence. Counts show how many matches are redacted. Restored details return to both audio and copied text. Each new recording starts fresh.
+The card then shows exactly what changed. Each redacted detail is crossed out next to what replaced it, and the same spots are highlighted on the waveform. Use **Original** and **Processed** to hear both versions. **Redacted text** below gives you the transcript with placeholders like `[Person A]`, ready to copy. To bring something back, click it in the transcript, or use the **Redact** chips to switch a whole category on or off.
 
 ### Run Nano without installing Python
 
-1. Choose **Record my voice**. The first press downloads Nano, then asks for the microphone. Say something with made-up details, like “Ask my colleague Ahmed to call me on 050 123 4567.”
-2. Follow the live transcript while you speak. There is no 30-second cutoff. Recording ends when you choose **Stop & process**, or at ten minutes.
-3. Hushere releases the mic, checks the full recording again for word timings and applies your selected replacement to detected details. Copy the redacted text or download the processed WAV. Click any word to add or undo a replacement.
+1. Press **Download model** the first time. When it finishes, the button changes to **Record my voice**. Press that, allow the microphone, and say something with made-up details, for example “Ask my colleague Ahmed to call me on 050 123 4567.”
+2. The transcript appears while you talk, with private details already replaced by placeholders. Keep going for as long as you need, up to ten minutes, then press **Stop & process**.
+3. Hushere turns the microphone off, finishes checking the last few seconds for exact word timings, and cuts the same details out of the audio. Copy the text, download the processed WAV, or click any word to change what is redacted.
 
-The examples use saved timings. Microphone recordings use live inference in a browser worker. Audio stays in the tab. The browser downloads public model files from Hugging Face on first use and may cache them. Use the Hushcut v8 desktop editor for existing files and recordings over ten minutes.
+Your audio never leaves the tab. The only download is the model itself, which your browser fetches from Hugging Face the first time and may keep cached. For files you already have, or recordings longer than ten minutes, use the Hushere desktop editor.
 
 | Browser engine | Model format | Approximate first download, including runtime |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Tested in desktop Edge. Memory requirements exceed the download size. On an RTX 
 
 > **Review before sharing.** Verification only covers the listed ranges. A receipt cannot establish that all private speech was found. MP4 pictures stay visible. Check captions and frames separately.
 
-### Run Hushcut v8
+### Run the desktop editor
 
 Windows x64 · Python 3.12 · Edge · CPU or CUDA
 
@@ -70,7 +70,7 @@ On an RTX 4060 Laptop GPU, I repeated one synthetic voicemail 45 times over 15 m
 
 [Measured result](evaluation/dense-v8.json) · [Export test](evaluation/check_dense.py) · [Restore tests](evaluation/check_resume.py)
 
-With Hushcut running and Playwright installed in your test Python, run `python -B evaluation/check_dense.py scratch`. The test writes synthetic media under the ignored scratch folder.
+With Hushere running and Playwright installed in your test Python, run `python -B evaluation/check_dense.py scratch`. The test writes synthetic media under the ignored scratch folder.
 
 ### Inside the editor
 

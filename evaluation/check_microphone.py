@@ -176,11 +176,23 @@ with sync_playwright() as w:
         c.close()
         sys.exit()
 
-    # 2. One press loads Nano, then starts recording. The mic stays off while the model loads.
+    # 2. The button names what a press will do. Without the model in this browser it says Download model,
+    #    and that press only downloads. With the model stored, Record my voice loads it and starts recording.
+    #    Either way the mic stays off while the model loads.
+    expect(l('#mic')).to_be_enabled(timeout=30000)
+    first = l('#micText').inner_text()
+    assert first.startswith('Download model') or first == 'Record my voice', first
     began = time.time()
     l('#mic').click()
     p.wait_for_timeout(300)
     assert p.evaluate('!window.testStream'), 'microphone opened before the model was ready'
+    if first.startswith('Download'):
+        expect(l('#micText')).to_have_text('Record my voice', timeout=600000)
+        expect(l('#mic')).to_be_enabled()
+        assert p.evaluate('!window.testStream'), 'microphone opened without a press on Record my voice'
+        print('model ready %.1f s after pressing "%s"' % (time.time() - began, first), flush=True)
+        began = time.time()
+        l('#mic').click()
     expect(l('#micText')).to_contain_text('Stop', timeout=600000)
     print('recording started %.1f s after the press' % (time.time() - began), flush=True)
 
@@ -197,13 +209,18 @@ with sync_playwright() as w:
     gaps = [b - a for a, b in zip(updates, updates[1:])]
     print('draft updates: %d in 41 s, median gap %.2f s, longest %.2f s' % (len(updates), sorted(gaps)[len(gaps) // 2], max(gaps)), flush=True)
     assert len(updates) > 12, updates
-    assert l('#draft mark').count() >= 1, 'no detail highlighted in the live draft'
+    # Details are redacted while speaking: the draft shows placeholders, never the detail itself.
+    marks = l('#draft mark').all_text_contents()
+    assert marks and all(m.startswith('[') and m.endswith(']') for m in marks), marks
+    assert 'Omar' not in last, last
     minutes, secs = l('#time').inner_text().split(':')
     assert int(minutes) * 60 + int(secs) > 30
 
     # 4. Stop: mic released, full recording checked again, placeholders in the text.
+    stopped = time.time()
     l('#mic').click()
     expect(l('#mic')).to_be_enabled(timeout=240000)
+    print('final check took %.1f s for a %s recording' % (time.time() - stopped, l('#time').inner_text()), flush=True)
     print(l('#status').inner_text(), l('#my-recording .done s').all_text_contents(), flush=True)
     assert p.evaluate('testStream.getTracks().every(t=>t.readyState==="ended")'), 'microphone still open after stop'
     expect(l('#my-title')).to_have_text('Your recording')

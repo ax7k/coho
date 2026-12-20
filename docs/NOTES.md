@@ -19,7 +19,7 @@ The microphone uses [an AudioWorklet](capture.js) for mono PCM. The first press 
 
 While recording, the page transcribes the trailing eight seconds again each time the previous pass returns, at most once every 0.9 seconds, and merges the result into the live draft. Requests are never queued, so a slow device updates less often instead of falling behind. Draft text can change as more audio arrives.
 
-There is no short cutoff. Capture ends on stop, cancellation, leaving the page or a ten-minute ceiling. After stop the full recording is transcribed again in sections of about 21 seconds, cut at quiet points with one second of context on each side. That final pass, not the draft, sets the word timings used for edits. A failed inference can be retried in the same tab.
+There is no short cutoff. Capture ends on stop, cancellation, leaving the page or a ten-minute ceiling. The draft shows a placeholder in place of each detail as soon as it is heard. While recording, each finished section of about 21 seconds is transcribed once more in the background, cut at a quiet point with one second of context on each side. Stopping leaves only the last section to check, so the wait does not grow with the length of the recording. Those section passes, not the draft, set the word timings used for edits. A failed inference can be retried in the same tab, which checks the whole recording again.
 
 ## Smoke test
 
