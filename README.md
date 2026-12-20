@@ -16,11 +16,13 @@ Say you recorded a support call and want to use it to train new agents. The refu
 
 | Example | Who gets it | What is replaced |
 | --- | --- | --- |
-| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number, which she gave to verify her identity. With them redacted, the call is safe to use for training. |
+| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number, which she gave to verify her identity. Trainees can still hear how the agent handled the refund. |
 | **AI prompt** | An assistant drafting an email | Two names and a phone number. They belong in the email, but the assistant can draft it with placeholders and you fill them in afterwards. |
 | **Podcast clip** | Listeners, once it is published | Three swear words, blurred in the transcript and bleeped in the audio. |
 
-The card then shows exactly what changed. Each redacted detail is crossed out next to what replaced it, and the same spots are highlighted on the waveform. Use **Original** and **Processed** to hear both versions. **Redacted text** below gives you the transcript with placeholders like `[Person A]`, ready to copy. To bring something back, click it in the transcript, or use the **Redact** chips to switch a whole category on or off.
+The examples are fictional. The support agent and male podcast speaker use [Phonon’s Russell voice](https://huggingface.co/gradium/phonon-31m-en). The other voices and spoken aliases use Kokoro. [Audio credits](docs/NOTES.md)
+
+The card shows exactly what changed. Each redacted detail is crossed out next to what replaced it, and the same spots are highlighted on the waveform. Use **Original** and **Processed** to hear both versions. **Redacted text** below gives you the transcript with placeholders like `[Person A]`, ready to copy. To bring something back, click it in the transcript, or use the **Redact** chips to switch a whole category on or off.
 
 ### Run Nano without installing Python
 
@@ -28,7 +30,7 @@ The card then shows exactly what changed. Each redacted detail is crossed out ne
 2. The transcript appears while you talk, with private details already replaced by placeholders. Keep going for as long as you need, up to ten minutes, then press **Stop & process**.
 3. Hushere turns the microphone off, finishes checking the last few seconds for exact word timings, and cuts the same details out of the audio. Copy the text, download the processed WAV, or click any word to change what is redacted.
 
-Your audio never leaves the tab. The only download is the model itself, which your browser fetches from Hugging Face the first time and may keep cached. For files you already have, or recordings longer than ten minutes, use the Hushere desktop editor.
+Your audio never leaves the tab. Your browser downloads the model from Hugging Face on first use and may cache it for later. For files you already have, or recordings longer than ten minutes, use the Hushere desktop editor.
 
 | Browser engine | Model format | Approximate first download, including runtime |
 | --- | --- | --- |
@@ -37,7 +39,7 @@ Your audio never leaves the tab. The only download is the model itself, which yo
 
 **What I measured.** I tested in desktop Edge. On an RTX 4060 laptop GPU with WebGPU, the live transcript refreshed about once a second through a 41-second recording, and stopping took 3.4 seconds. I haven’t timed CPU mode.
 
-**What it catches.** It flags people’s names, including ones it has never seen, from how they are written and used. It also flags places and organisations, phone, card, account and ID numbers in any grouping (read out as digits or spelled out in words), addresses, dates of birth, emails, links and handles. Swear words are always bleeped. Once a detail is flagged, every later mention of it is flagged too. [189 test sentences](evaluation/check_names.mjs) check these rules. Spoken aliases are in English, and the export is a 24 kHz mono WAV.
+**What it catches.** It flags people’s names, including ones it has never seen, from how they are written and used. It also flags places and organisations, phone, card, account and ID numbers in any grouping (read out as digits or spelled out in words), addresses, dates of birth, emails, links and handles. Swear words are always bleeped. Hushere also checks for repeated mentions. Review the result before sharing, since the rules can miss details or flag ordinary words. [189 test sentences](evaluation/check_names.mjs) check these rules. Spoken aliases are in English, and the export is a 24 kHz mono WAV.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
 
@@ -80,4 +82,4 @@ With Hushere running and Playwright installed in your test Python, run `python -
 
 Independent portfolio project. The Nano model is distributed separately under Apache 2.0. Video handling uses [Mediabunny](Hushere/v8/web/vendor/Mediabunny.md) under MPL 2.0.
 
-Also built by [ax7k](https://github.com/ax7k) · [Crosscheck, a bilingual invoice investigation agent](https://github.com/ax7k/crosscheck)
+Built by [ax7k](https://github.com/ax7k).
