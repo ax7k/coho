@@ -11,12 +11,12 @@ function status(s){
 
 // Each example has to hold up: the words were said for a reason, and the next audience has no use for them.
 const examples=[
+ {id:'call',label:'Training call',title:'A call kept as a training example',
+  why:'The agent needed the caller’s name and number to verify her before opening the account. New agents learning how a refund is handled don’t.'},
  {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',
   why:'The email needs your colleague’s name and your phone number. The assistant doesn’t, so it can write around placeholders.'},
  {id:'podcast',label:'Podcast clip',title:'A podcast clip before it is published',
   why:'The story is worth publishing. The swearing isn’t, so those words stay blurred here and are bleeped in the audio.'},
- {id:'call',label:'Training call',title:'A call kept as a training example',
-  why:'The agent needed the caller’s name and number to verify her before opening the account. New agents learning how a refund is handled don’t.'},
 ];
 const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 // "2 details and 3 swear words"
@@ -37,6 +37,7 @@ function editor(demo){
   document.getElementById('review').append(panel);
  }
  const sound=$('sound'),seek=$('seek'),wave=$('wave'),copy=$('words');
+ let reviewing=false;
  let groups=[],aliasFor,source,protectedAudio,view='original',items=[],data,duration=0,url;
 
  function paint(){
@@ -113,7 +114,11 @@ function editor(demo){
    if(state)button.classList.add('tag',state);
    button.setAttribute('aria-pressed',g.hidden);
    button.title=g.hidden?'Keep this in the processed audio':'Replace this in the processed audio';
-   button.onclick=()=>{g.hidden=!g.hidden;refresh()};
+   button.onclick=()=>{
+    const index=items.findIndex(item=>item.button===button);
+    g.hidden=!g.hidden;refresh();
+    items[index].button.focus({preventScroll:true});
+   };
    copy.append(button);
    items.push({button,state,a:processed?m?.start??g.start+shift:g.start,b:processed?m?.end??g.end+shift:g.end});
    shift=m?.shift??shift;
@@ -141,6 +146,7 @@ function load(pcm,chunks,example){
  });
  if(!words.length)throw Error('No clear speech found. Try another recording.');
  const suggestions=findDetailSuggestions(words);
+ reviewing=!demo;
  groups=[];aliasFor=createAliases();
  for(let i=0;i<words.length;i++){
   const hit=suggestions.find(x=>x.startIndex===i),last=hit?.endIndex??i;
@@ -157,28 +163,60 @@ function load(pcm,chunks,example){
  $('origin').textContent=demo?'Fictional example · Saved timings':'Nano · '+words.length+' timed words';
  refresh()
 }
+// A category acts only on this clip. Mixed counts preserve one-off choices.
+function categories(suggested){
+ const row=$('categories');
+ row.replaceChildren();
+ row.hidden=!reviewing||!suggested.length;
+ if(row.hidden)return;
+ const heading=document.createElement('b');
+ heading.textContent='Redact';
+ row.append(heading);
+ for(const label of new Set(suggested.map(g=>g.label))){
+  const matches=suggested.filter(g=>g.label===label);
+  const n=matches.filter(g=>g.hidden).length,all=n===matches.length;
+  const chip=document.createElement('button'),count=document.createElement('span');
+  chip.textContent=label;
+  count.textContent=n+'/'+matches.length;
+  chip.append(count);
+  chip.setAttribute('aria-pressed',all?'true':n?'mixed':'false');
+  chip.setAttribute('aria-label',label+', '+n+' of '+matches.length+' redacted');
+  chip.title=(all?'Restore':'Redact')+' all occurrences in this recording';
+  const index=row.children.length;
+  chip.onclick=()=>{
+   for(const g of matches)g.hidden=!all;
+   refresh();
+   row.children[index].focus({preventScroll:true});
+  };
+  row.append(chip);
+ }
+}
 function refresh(){
  pause();
  const hidden=groups.filter(g=>g.hidden),suggested=groups.filter(g=>g.suggested);
- const pending=suggested.filter(g=>!g.hidden).length;
+ reviewing||=hidden.length>0;
+ categories(suggested);
+ const remaining=suggested.filter(g=>!g.hidden).length;
  for(const g of hidden)g.alias??=aliasFor(g);
  const before=!!protectedAudio;
  protectedAudio=hidden.length?render(source,hidden,$('mode').value,voices):null;
  // Play the result as soon as there is one. After that the listener's choice stands.
  if(!protectedAudio)view='original';
  else if(!before)view='processed';
- $('clear').hidden=!hidden.length;
+ $('clear').hidden=!reviewing||(!hidden.length&&!suggested.length);
  // An example has nothing worth keeping. A download is for your own recording.
  $('save').hidden=demo||!hidden.length;
- $('all').hidden=!pending;
- $('all').textContent=hidden.length?'Process remaining ('+pending+')':'Process audio';
+ $('all').hidden=!remaining||reviewing;
+ $('clear').textContent=hidden.length?'Restore all':'Redact all';
  // Swear words are always bleeped, so spoken aliases only apply when something else is replaced too.
  const mode=$('mode').value,bleeped=mode==='tone'||hidden.every(g=>g.label==='Profanity');
  const sounded=mode==='silence'?'silence':bleeped?'a beep':'spoken aliases';
  $('summary').textContent=(suggested.length?tally(suggested)+' detected':'No automatic matches')
-  +(hidden.length?' · '+hidden.length+' replaced with '+sounded:'');
+  +(hidden.length?' · '+hidden.length+' replaced with '+sounded:'')
+  +(reviewing&&remaining?' · '+remaining+' kept in audio and text':'');
  show();
  // The same edit as text: placeholders stand in for each replaced detail.
+ $('copy').textContent='Copy text';
  const text=$('text');
  text.replaceChildren();
  for(const g of groups){
@@ -188,14 +226,16 @@ function refresh(){
    text.append(mark,(g.text.match(trailing)?.[0]||'')+' ');
   }else text.append(g.text+' ');
  }
- $('prompt').hidden=demo&&!hidden.length;
+ $('prompt').hidden=demo&&!reviewing;
  $('promptTitle').textContent=hidden.length?'Redacted text':'Transcript';
- $('promptNote').textContent=hidden.length?tally(hidden)+' replaced with placeholders':'Nothing replaced yet';
- $('note').textContent=hidden.length?(pending?plural(pending,'highlighted word')+' still audible.':'Click a word to restore or replace it.'):
- pending?'Process the highlighted words or click individual words.':'Click any words you want to replace.';
+ $('promptNote').textContent=hidden.length?tally(hidden)+' replaced with placeholders':'All details are visible';
+
 }
 $('all').onclick=()=>{for(const g of groups)if(g.suggested)g.hidden=true;refresh()};
-$('clear').onclick=()=>{for(const g of groups)g.hidden=false;refresh()};
+$('clear').onclick=()=>{const restore=groups.some(g=>g.hidden);
+ reviewing=!restore;
+ for(const g of groups)g.hidden=!restore&&g.suggested;
+ refresh()};
 $('mode').onchange=refresh;
 $('save').onclick=()=>{
  if(!protectedAudio)return;
@@ -220,7 +260,7 @@ copier($('copy'),$('text'),'Copy text');
 
  function discard(){
   silence();copy.replaceChildren();items=[];groups=[];source=protectedAudio=aliasFor=null;
-  $('text').replaceChildren();
+  $('text').replaceChildren();$('categories').replaceChildren();
   wave.getContext('2d').clearRect(0,0,wave.width,wave.height);
   panel.hidden=true;
  }

@@ -5,9 +5,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; media-src blob: 'self'; base-uri 'none'; form-action 'none'">
 <title>Hushcut · Private audio redaction</title>
-<link rel="stylesheet" href="record.css">
-<link rel="icon" href="mark.svg?v=3">
-<header><div><strong><img src="mark.svg?v=3" width="34" alt="">hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
+<link rel="stylesheet" href="record.css?v=5">
+<link rel="icon" href="mark.svg?v=5">
+<header><div><strong><img src="mark.svg?v=5" width="34" alt="">hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
 <main>
 <div class="intro"><small>SPEECH REDACTION IN YOUR BROWSER</small><h1>Share the recording. <span>Leave the private details out.</span></h1>
 <p>Hushcut finds names, numbers, codes and swear words in speech and replaces them with a beep, an alias or silence. You get the redacted audio and the redacted text.</p></div>
@@ -16,15 +16,16 @@
 <div class="bar title"><h2 id="title"></h2><div class="actions"><small id="origin">Fictional example</small><button id="discard" hidden>Discard recording</button></div></div>
 <p id="why" class="why"></p>
 <div id="recording" class="card">
-<div class="bar"><div><h3>Recording</h3><small id="summary"></small></div>
+<div class="bar"><div><h3>Recording</h3><small role="status" id="summary"></small></div>
 <div id="hear" class="switch" role="group" aria-label="Version to play" hidden><button id="hearOriginal" aria-pressed="false">Original</button><button id="hearProcessed" aria-pressed="true">Processed</button></div></div>
 <div class="player"><button id="play" class="play" aria-label="Play">▶</button><div class="track"><canvas id="wave"></canvas><input id="seek" type="range" min="0" step=".01" value="0" aria-label="Seek"></div><small id="clock" class="clock"></small><audio id="sound" preload="auto"></audio></div>
 <div id="words" class="words" dir="auto"></div>
+<div id="categories" class="categories" role="group" aria-label="Redact by category in this recording" hidden></div>
 </div>
 <div class="bar tools"><label>Replace with <select id="mode"><option value="tone" selected>Beep</option><option value="voice">Spoken aliases</option><option value="silence">Silence</option></select></label>
 <div class="actions"><button id="clear" hidden>Restore all</button><button id="all" class="primary">Process audio</button></div></div>
 <div id="prompt" class="card step" hidden><div class="bar"><div><h3 id="promptTitle">Redacted text</h3><small id="promptNote"></small></div><button id="copy">Copy text</button></div><p id="text" dir="auto"></p></div>
-<div class="bar foot"><p id="note" role="status"></p><button id="save" class="primary save" hidden>Download WAV ↓</button></div>
+<div class="bar foot"><button id="save" class="primary save" hidden>Download WAV ↓</button></div>
 </section>
 <section id="studio">
 <div class="bar">
@@ -43,4 +44,4 @@
 </section>
 <div id="review"></div>
 <footer>Listen and read before sharing. Detection can miss words. Only silence preserves timing.<br>Fictional example voiced by Kokoro AI · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Desktop editor</a></footer>
-</main><script type="module" src="record.js?v=4"></script></html>
+</main><script type="module" src="record.js?v=5"></script></html>

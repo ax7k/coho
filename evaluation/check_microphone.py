@@ -51,8 +51,22 @@ with sync_playwright() as w:
     expect(l('#panel')).to_be_visible(timeout=20000)
     assert p.evaluate("document.querySelector('#panel').getBoundingClientRect().top < document.querySelector('#studio').getBoundingClientRect().top")
     assert l('#mode').input_value() == 'tone'
-    assert l('#examples button').all_text_contents() == ['AI prompt', 'Podcast clip', 'Training call']
+    assert l('#examples button').all_text_contents() == ['Training call', 'AI prompt', 'Podcast clip']
     expect(l('#examples button').first).to_have_attribute('aria-pressed', 'true')
+    expect(l('#title')).to_have_text('A call kept as a training example')
+    expect(l('#categories')).to_be_hidden()
+    l('#all').click()
+    assert l('#categories button').all_text_contents() == ['Name1/1', 'Phone number1/1']
+    before = l('#sound').get_attribute('src')
+    l('#categories button').first.click()
+    assert 'Fatima Ali' in l('#text').inner_text() and '4321' not in l('#text').inner_text()
+    assert l('#sound').get_attribute('src') != before
+    l('#categories button').last.click()
+    assert '4321' in l('#text').inner_text()
+    expect(l('#hear')).to_be_hidden()
+    l('#clear').click()
+    assert 'Fatima' not in l('#text').inner_text()
+    l('#examples button', has_text='AI prompt').click()
     expect(l('#title')).to_have_text('A request dictated to an AI assistant')
     found = l('#recording .tag').all_text_contents()
     print('example details:', found, flush=True)
@@ -75,6 +89,11 @@ with sync_playwright() as w:
         assert placeholder in text, placeholder
     assert 'polite email' in text and 'data sharing form is approved' in text
     p.screenshot(path=str(out / 'example.png'), full_page=True)
+    l('#words .done').first.click()
+    expect(l('#categories button').first).to_have_attribute('aria-pressed', 'mixed')
+    assert 'Omar' in l('#text').inner_text() and 'Sarah' not in l('#text').inner_text()
+    l('#categories button').first.click()
+    assert l('#text').inner_text() == text
     l('#copy').click()
     expect(l('#copy')).to_contain_text('Copied')
     assert p.evaluate('navigator.clipboard.readText()') == text.strip()
@@ -205,6 +224,21 @@ with sync_playwright() as w:
         with p.expect_download() as dl:
             l('#my-save').click()
         dl.value.save_as(str(out / ('recording-' + mode + '.wav')))
+
+    # Restoring names leaves numbers protected in both the transcript and export.
+    names = l('#my-categories button', has_text='Name')
+    names.click()
+    kept = l('#my-text').inner_text()
+    assert 'Omar' in kept and 'Sarah' in kept and '4567' not in kept
+    with p.expect_download() as dl:
+        l('#my-save').click()
+    full = (out / 'recording-tone.wav').read_bytes()
+    assert dl.value.path().stat().st_size > len(full)
+    names.click()
+    assert l('#my-text').inner_text() == mine
+    with p.expect_download() as dl:
+        l('#my-save').click()
+    assert dl.value.path().read_bytes() == full
 
     # 5. Discard, cancel and a blocked microphone all leave the page usable with nothing kept.
     l('#my-discard').click()

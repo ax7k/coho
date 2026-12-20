@@ -1,4 +1,4 @@
-<p align="center"><img src="Hushcut/v8/web/mark.svg" width="56" alt=""></p>
+<p align="center"><img src="docs/mark.svg" width="56" alt=""></p>
 <h1 align="center">Hushcut</h1>
 <p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
 <p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushcut/v8/README.md">Editor guide</a></p>
@@ -13,11 +13,11 @@ Hushcut is a local audio redaction editor for voice notes and screen recordings.
 
 | Example | Who gets it | What is replaced |
 | --- | --- | --- |
+| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number. The agent needed them to verify her. Trainees don’t. |
 | **AI prompt** | An assistant drafting an email | The colleague’s name, a second name and a phone number. The email needs them. The assistant doesn’t. |
 | **Podcast clip** | Listeners, once it is published | Three swear words. They are blurred on screen from the start and bleeped in the audio. |
-| **Training call** | New agents learning how a refund is handled | The caller’s name and phone number. The agent needed them to verify her. Trainees don’t. |
 
-One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Try spoken aliases or silence.
+One recording card shows the change in place. Each detail is struck through beside its replacement, and the same spans are marked on the waveform. Switch between **Original** and **Processed** to hear both. **Redacted text** has the transcript with placeholders such as `[Person A]`. Under **Redact**, toggle a category to keep or replace all its matches in this clip. Select one highlighted detail in the recording to change only that occurrence. Counts show how many matches are redacted. Restored details return to both audio and copied text. Each new recording starts fresh.
 
 ### Run Nano without installing Python
 
