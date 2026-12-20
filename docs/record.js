@@ -550,8 +550,10 @@ async function finalize(pcm,settled=[],from=0){
   state('idle');status('Unable to align this recording. Retry or record again.');
  }
 }
+// Raised whenever an example recording or its transcript is regenerated, so browsers fetch the new files.
+const media='?v=2';
 async function clip(name){
- const r=await fetch(name+'.wav');
+ const r=await fetch(name+'.wav'+media);
  if(!r.ok)throw Error('Missing audio');
  const ctx=new OfflineAudioContext(1,rate,rate);
  return (await ctx.decodeAudioData(await r.arrayBuffer())).getChannelData(0)
@@ -578,7 +580,7 @@ let chosen;
 async function choose(example){
  chosen=example;pause();
  for(const other of examples)other.button.setAttribute('aria-pressed',other===example);
- example.loaded??=Promise.all([clip(example.id),fetch(example.id+'.json').then(r=>r.json())]);
+ example.loaded??=Promise.all([clip(example.id),fetch(example.id+'.json'+media).then(r=>r.json())]);
  const [pcm,{result}]=await example.loaded.catch(e=>{example.loaded=null;throw e});
  if(chosen===example)sample.load(pcm,result.chunks,example)
 }
