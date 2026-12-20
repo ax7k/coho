@@ -38,7 +38,7 @@ function editor(demo){
  }
  const sound=$('sound'),seek=$('seek'),wave=$('wave'),copy=$('words');
  let reviewing=false;
- let groups=[],aliasFor,source,protectedAudio,view='original',items=[],data,duration=0,url;
+ let groups=[],aliasFor,source,protectedAudio,view='original',items=[],data,duration=0,url,pressed=new Map();
 
  function paint(){
   if(!data||!wave.clientWidth)return;
@@ -92,7 +92,7 @@ function editor(demo){
   const byGroup=new Map((protectedAudio?.marks||[]).map(m=>[m.g,m]));
   const sounded=({tone:'Beep',silence:'Silence'})[$('mode').value];
   copy.replaceChildren();items=[];
-  let shift=0;
+  let shift=0,changed=0;
   for(const g of groups){
    const m=byGroup.get(g),button=document.createElement('button');
    const state=m?'done':g.suggested?'found':'';
@@ -112,6 +112,9 @@ function editor(demo){
     button.setAttribute('aria-label','Swear word, blurred');
    }else button.textContent=g.text;
    if(state)button.classList.add('tag',state);
+   // Only a chip whose state just changed wobbles, one after another.
+   if(state&&g.shown!==state){button.classList.add('fresh');button.style.setProperty('--i',changed++)}
+   g.shown=state;
    button.setAttribute('aria-pressed',g.hidden);
    button.title=g.hidden?'Keep this in the processed audio':'Replace this in the processed audio';
    button.onclick=()=>{
@@ -155,8 +158,10 @@ function load(pcm,chunks,example){
   if(hit)g.alias=aliasFor(g);
   groups.push(g);i=last;
  }
- source=pcm;protectedAudio=null;view='original';
+ source=pcm;protectedAudio=null;view='original';pressed=new Map();
  $('panel').hidden=false;
+ // Restart the entrance so a new recording settles into place.
+ panel.classList.remove('arrive');void panel.offsetWidth;panel.classList.add('arrive');
  $('discard').hidden=demo;
  $('title').textContent=demo?example.title:'Your recording';
  $('why').textContent=demo?example.why:'';$('why').hidden=!demo;
@@ -179,7 +184,10 @@ function categories(suggested){
   chip.textContent=label;
   count.textContent=n+'/'+matches.length;
   chip.append(count);
-  chip.setAttribute('aria-pressed',all?'true':n?'mixed':'false');
+  const now=all?'true':n?'mixed':'false';
+  chip.setAttribute('aria-pressed',now);
+  if(pressed.has(label)&&pressed.get(label)!==now)chip.classList.add('fresh');
+  pressed.set(label,now);
   chip.setAttribute('aria-label',label+', '+n+' of '+matches.length+' redacted');
   chip.title=(all?'Restore':'Redact')+' all occurrences in this recording';
   const index=row.children.length;
@@ -247,13 +255,13 @@ function copier(button,from,label){
  button.onclick=async()=>{
   try{
    await navigator.clipboard.writeText(from.textContent.trim());
-   button.textContent='Copied ✓';
+   button.textContent='Copied ✓';button.classList.add('ok');
   }catch{
    // Clipboard access can be blocked. Select the text so Ctrl+C still works.
    getSelection().selectAllChildren(from);
    button.textContent='Selected · press Ctrl+C';
   }
-  setTimeout(()=>button.textContent=label,2200)
+  setTimeout(()=>{button.textContent=label;button.classList.remove('ok')},2200)
  };
 }
 copier($('copy'),$('text'),'Copy text');
@@ -272,6 +280,8 @@ let inflight,warmClip;
 const device=()=>$('device').value==='gpu';
 function state(phase){
  const busy=phase!=='idle',recording=phase==='recording';
+ // The backdrop reads this to move a little more while recording.
+ document.documentElement.dataset.phase=phase;
  $('device').disabled=busy;$('mic').disabled=busy&&!recording;
  $('micText').textContent=recording?'Stop & process':phase==='working'?'Processing…':phase==='asking'?'Connecting…':phase==='loading'?'Preparing Nano…':'Record my voice';
  $('mic').classList.toggle('on',recording);

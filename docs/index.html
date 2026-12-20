@@ -3,9 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; media-src blob: 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; media-src blob: 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <title>Hushcut · Private audio redaction</title>
-<link rel="stylesheet" href="record.css?v=5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="record.css?v=6">
 <link rel="icon" href="mark.svg?v=5">
 <header><div><strong><img src="mark.svg?v=5" width="34" alt="">hushcut<span>.</span></strong><a href="https://github.com/ax7k/hushcut">View source ↗</a></div></header>
 <main>
@@ -44,4 +47,4 @@
 </section>
 <div id="review"></div>
 <footer>Listen and read before sharing. Detection can miss words. Only silence preserves timing.<br>Fictional example voiced by Kokoro AI · <a href="https://github.com/ax7k/hushcut#run-hushcut-v8">Desktop editor</a></footer>
-</main><script type="module" src="record.js?v=5"></script></html>
+</main><script type="module" src="record.js?v=6"></script><script type="module" src="waves.js?v=6"></script></html>
