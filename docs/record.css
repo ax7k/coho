@@ -1,7 +1,7 @@
 /* Hushcut page.
    Type is Google Sans. Every control shares one spring curve, so a press squashes and settles the same way everywhere. */
 :root{
- --ink:#211b34;--soft:#625c74;--line:#e4e0ee;--page:#f6f5fa;
+ --ink:#211b34;--soft:#575069;--line:#e4e0ee;--page:#f6f5fa;
  --violet:#5936c8;--deep:#4521ac;--tint:#eee9ff;--mint:#d9f4ec;--mint-ink:#0b604e;
  --font:"Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  --spring:cubic-bezier(.34,1.56,.64,1);--glide:cubic-bezier(.3,1.3,.5,1);
@@ -15,18 +15,34 @@ body{margin:0;color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:
 ::selection{background:#d8ccff}
 [hidden]{display:none!important}
 
-/* Backdrop strands, drawn by waves.js */
+/* Backdrop band and grain, drawn by backdrop.js */
 canvas,input[type=range]{width:100%;height:100%;position:absolute;inset:0;margin:0}
-canvas.waves{position:fixed;z-index:-1;pointer-events:none}
+canvas.backdrop,canvas.grain{position:fixed;pointer-events:none}
+/* A light blur hides the coarse grid the shape is drawn on. */
+canvas.backdrop{z-index:-2;filter:blur(3px)}
+canvas.grain{z-index:-1}
 
 /* Frame */
-header{background:white;border-bottom:1px solid var(--line)}
 main,header>div{max-width:970px;width:92%;margin:auto}
 header>div,.bar,.actions,strong,.player,#mic,.tools label{display:flex;align-items:center;gap:10px}
 .bar,header>div{justify-content:space-between;flex-wrap:wrap}
 header>div{height:64px}
 strong{font-size:27px;font-weight:700;letter-spacing:-.045em;gap:0}
-img{margin-right:9px}
+.mark{margin-right:9px;flex:none}
+/* Logo bars: a wave runs across them, each bar stretching and squashing like jelly, then they rest. */
+.mark path{transform-box:fill-box;transform-origin:center;animation:bar 2.8s cubic-bezier(.45,0,.4,1) infinite}
+.mark path:nth-child(1){--tall:2;--low:.7}
+.mark path:nth-child(2){--tall:1.14;--low:.55;animation-delay:.12s}
+.mark path:nth-child(3){--tall:1.9;--low:.7;animation-delay:.24s}
+.mark path:nth-child(4){--tall:1.3;--low:.5;animation-delay:.36s}
+.mark path:nth-child(5){--tall:2.2;--low:.7;animation-delay:.48s}
+@keyframes bar{
+ 0%,58%,100%{transform:none}
+ 12%{transform:scale(.88,var(--tall))}
+ 24%{transform:scale(1.14,var(--low))}
+ 36%{transform:scale(.95,calc(1 + (var(--tall) - 1)*.4))}
+ 47%{transform:scale(1.03,.94)}
+}
 a,strong span{color:#5836c4}
 a{font-size:14px;font-weight:600;text-decoration:none}
 a:hover{text-decoration:underline}
@@ -53,9 +69,32 @@ select{appearance:none;padding-right:38px;background-repeat:no-repeat;background
  select:hover:enabled{border-color:#a48cf0}
 }
 button:active:enabled{transform:scale(.95,.9);transition:transform .08s ease-out,background-color .18s,border-color .18s,color .18s,box-shadow .28s}
-button.primary{color:white;border-color:transparent;padding:13px 24px;font-size:16px;background-color:var(--violet);
- background-image:linear-gradient(180deg,#ffffff26,#ffffff00 60%);box-shadow:inset 0 1px 0 #ffffff40,0 8px 18px -8px #43219fa6}
-@media(hover:hover){button.primary:hover:enabled{background-color:var(--deep);box-shadow:inset 0 1px 0 #ffffff40,0 12px 24px -10px #43219fc0}}
+/* Filled buttons are flat, the same as a selected example chip. */
+button.primary{color:white;border-color:transparent;padding:13px 24px;font-size:16px;background-color:var(--violet)}
+@media(hover:hover){button.primary:hover:enabled{background-color:var(--deep)}}
+
+/* Dropdowns. Closed, one is a pill like every other control. Open, its list is a rounded card of pill rows.
+   Browsers without styleable lists keep the pill and show their own list. */
+@supports (appearance:base-select){
+ select,select::picker(select){appearance:base-select}
+ select{display:inline-flex;align-items:center;gap:10px;padding-right:14px;background-image:none}
+ select::picker-icon{transition:rotate .4s var(--glide)}
+ select:open::picker-icon{rotate:180deg}
+ select::picker(select){margin:6px 0;padding:5px;border:1px solid #d5cfe5;border-radius:20px;background:white;
+  opacity:0;scale:.94;transform-origin:top;transition:opacity .16s,scale .45s var(--spring),overlay .16s allow-discrete,display .16s allow-discrete}
+ select::picker(select):popover-open{opacity:1;scale:1}
+ @starting-style{select::picker(select):popover-open{opacity:0;scale:.94}}
+ option{padding:9px 14px;border-radius:999px;font:600 14px/1.25 var(--font);color:#473379;cursor:pointer;transition:background-color .15s,color .15s}
+ option+option{margin-top:3px}
+ option::checkmark{display:none}
+ option:hover,option:focus-visible{background-color:var(--tint);outline:0}
+ option:checked{background-color:var(--violet);color:white}
+ option:disabled{opacity:.45;cursor:default}
+ .engine select::picker(select){background:#2b175d;border-color:#a390df}
+ .engine option{color:white}
+ .engine option:hover,.engine option:focus-visible{background-color:#ffffff26}
+ .engine option:checked{background-color:white;color:#46229e}
+}
 
 /* A chip or control that has just changed wobbles once */
 @keyframes jelly{0%{transform:scale(.84)}32%{transform:scale(1.07,.93)}54%{transform:scale(.97,1.04)}74%{transform:scale(1.015,.99)}100%{transform:none}}
@@ -78,13 +117,13 @@ button.primary{color:white;border-color:transparent;padding:13px 24px;font-size:
 .examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
 .examples span{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin-right:4px}
 .examples button{padding:8px 16px}
-.examples button[aria-pressed=true],.examples button[aria-pressed=true]:hover:enabled{background-color:var(--violet);color:white;border-color:transparent;box-shadow:0 6px 14px -6px #43219f99;animation:jelly .6s}
+.examples button[aria-pressed=true],.examples button[aria-pressed=true]:hover:enabled{background-color:var(--violet);color:white;border-color:transparent;animation:jelly .6s}
 
 /* Recording card */
 .title{margin:24px 0 12px}
 #panel .title{margin:18px 0 4px}
 .why{font-size:15px;margin-bottom:14px;max-width:72ch}
-.card{background:white;border:1px solid var(--line);border-radius:24px;padding:20px 24px;box-shadow:0 1px 2px #2816520a,0 16px 36px -20px #43219f38}
+.card{background:white;border:1px solid var(--line);border-radius:24px;padding:20px 24px}
 .card>.bar{align-items:flex-start}
 .card>.bar small{display:block;margin-top:2px}
 .player{margin:14px 0;gap:14px}
@@ -124,7 +163,7 @@ input[type=range]{opacity:0;cursor:pointer}
 
 /* Original / Processed: the thumb slides, the labels stay put */
 .switch{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;padding:3px;border-radius:999px;background:#efecf8;overflow:hidden}
-.switch:before{content:'';position:absolute;inset:3px 50% 3px 3px;border-radius:999px;background:var(--violet);box-shadow:0 3px 8px -2px #43219f80;transition:transform .5s var(--glide)}
+.switch:before{content:'';position:absolute;inset:3px 50% 3px 3px;border-radius:999px;background:var(--violet);transition:transform .5s var(--glide)}
 .switch:has(button:last-child[aria-pressed=true]):before{transform:translateX(100%)}
 .switch button{position:relative;border:0;padding:7px 14px;font-size:13px;background-color:transparent;color:var(--soft)}
 .switch button:hover:enabled{background-color:transparent;transform:none;color:var(--ink)}
@@ -148,6 +187,8 @@ input[type=range]{opacity:0;cursor:pointer}
 /* Under the card */
 .tools{padding:14px 0}
 .tools label{color:#39314e;font-weight:600}
+/* Wide enough for the longest choice, so the pill keeps its size when the choice changes. */
+.tools select{min-width:178px;justify-content:space-between}
 .step{margin-top:12px;background:#fbfaff;border-style:dashed;border-color:#cfc6ea}
 .step .bar{flex-wrap:nowrap}
 .step .bar button{flex:none}
@@ -159,13 +200,13 @@ input[type=range]{opacity:0;cursor:pointer}
 
 /* Try it yourself */
 #studio{position:relative;isolation:isolate;overflow:hidden;margin-top:24px;scroll-margin-top:15px;padding:28px 34px 20px;border-radius:28px;color:white;
- background:linear-gradient(112deg,#231446,#41258c 72%,#5933bd);box-shadow:0 22px 44px -26px #2a1368b3}
-#studio canvas.waves{position:absolute}
+ background:linear-gradient(112deg,#231446,#41258c 72%,#5933bd)}
+#studio canvas.backdrop{position:absolute;z-index:-1}
 #studio h1{font-size:32px}
 #studio p{color:#ede8ff;margin-top:10px}
 #studio .bar:first-child{gap:18px}
 .record{min-width:220px}
-#mic{--halo:#ffb3bd80;width:100%;justify-content:center;min-height:60px;padding-inline:28px;background-color:white;color:#46229e;border:0;font-size:17px;box-shadow:0 8px 22px -6px #190543a6}
+#mic{--halo:#ffb3bd80;width:100%;justify-content:center;min-height:60px;padding-inline:28px;background-color:white;color:#46229e;border:0;font-size:17px}
 #mic:disabled{animation:breathe 1.6s ease-in-out infinite}
 @media(hover:hover){#mic:hover:enabled{background-color:#f6f2ff;transform:translateY(-2px) scale(1.02)}}
 #mic:active:enabled{transform:scale(.96,.91)}
@@ -188,7 +229,7 @@ input[type=range]{opacity:0;cursor:pointer}
 #feedback button:hover:enabled{background-color:#ffffff33}
 progress{appearance:none;display:block;width:100%;height:8px;margin-top:8px;border:0;border-radius:999px;overflow:hidden;background:#ffffff26}
 progress::-webkit-progress-bar{background:transparent}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#7ff9cf,#c3b3ff);border-radius:999px;transition:width .35s}
+progress::-webkit-progress-value{background:#7ff9cf;border-radius:999px;transition:width .35s}
 progress::-moz-progress-bar{background:#7ff9cf;border-radius:999px}
 progress:indeterminate{background:#ffffff26 linear-gradient(90deg,transparent,#7ff9cf,transparent) no-repeat 0 0/40% 100%;animation:sweep 1.3s ease-in-out infinite}
 progress:indeterminate::-moz-progress-bar{background:transparent}
