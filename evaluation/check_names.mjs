@@ -95,6 +95,8 @@ const cases = [
   ["We stayed at Hotel Zorvane in Lisbon.", ["Hotel Zorvane", "Lisbon"]],
   ["Project Falcon is delayed.", ["Falcon"]],
   ["I bank with HSBC.", [["HSBC", "Other name"]]],
+  ["I work at Cohere in the London office with Wojciech and Thandiwe.", [["Cohere", "Other name"], ["London", "Other name"], ["Wojciech", "Name"], ["Thandiwe", "Name"]]],
+  ["Call Dr. Müller at the Charité in Berlin, extension 4417.", [["Müller", "Name"], ["Charité", "Other name"], ["Berlin", "Other name"], ["4417", "Phone number"]]],
   // A country or a well-known company is private after "I live in" or "I work at", and not otherwise.
   ["I live in Canada.", ["Canada"]],
   ["I'm from Pakistan and she is from the United States.", ["Pakistan", "United States"]],
@@ -175,6 +177,7 @@ const cases = [
   ["Send it to P.O. Box 1234, Dubai.", [["P.O. Box 1234", "Address"], ["Dubai", "Other name"]]],
   ["My zip code is 90210 and my postcode is M5V 2T6.", [["90210", "Address"], ["M5V 2T6", "Address"]]],
   ["Our office is on King Street.", [["King Street", "Address"]]],
+  ["It is 100 King Street West, Toronto, Ontario, M5X 1A9.", [["100 King Street West", "Address"], ["Toronto", "Other name"], ["Ontario", "Other name"], ["M5X 1A9", "Address"]]],
   ["The site is at 25.2048, 55.2708 on the map.", [["25.2048, 55.2708", "Address"]]],
   ["In 2019 the main road was closed for 5 minutes.", []],
   ["Flight EK203 leaves from Gate B12 at 14:35.", []],
@@ -201,6 +204,8 @@ const cases = [
   ["My email is omar underscore h at gmail dot com.", [["omar underscore h at gmail dot com", "Email address"]]],
   ["Write to zorvane dot maltek at example dot com.", [["zorvane dot maltek at example dot com", "Email address"]]],
   ["Look at example dot com for details.", [["example dot com", "Web address"]]],
+  ["You can find the repo at github dot com slash zorvane slash hushere.", [["github dot com slash zorvane slash hushere", "Web address"]]],
+  ["Hi, I'm Nick from Cohere, and my email is nick at cohere dot com.", [["Nick", "Name"], ["nick at cohere dot com", "Email address"]]],
 
   // Evasion and messiness: lower case after a cue, spelling out, repeats and swear words beside names.
   ["ask nokuthula to call me", [["nokuthula", "Name"]]],

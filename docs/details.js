@@ -47,7 +47,10 @@ antoine giovanni marco luca matteo alessandro francesco giuseppe marie sophie ca
 chinedu emeka tunde ngozi amara chioma fatou aminata mamadou abebe tendai thabo sipho nomsa zanele wei ming jing hiroshi kenji
 yuki akira takashi satoshi harry charlie oscar leo theo isla ava evie zoe colin graham simon nigel trevor stuart craig gary
 neil derek barry clive gordon howard leonard norman raymond stanley gemma tracy denise elaine sheila jake luke owen connor
-aiden caleb isaac julian maya`.split(/\s+/));
+aiden caleb isaac julian maya larry jerry terry jimmy johnny tommy bobby billy danny kenny eddie freddie ricky vicky becky
+debbie maggie annie sally molly wendy mandy cindy lucy stacy ian ivan igor boris vladimir sergei dmitri nikolai andrei alexei
+olga natasha svetlana tatiana irina anya yuri aidan declan ciaran niamh siobhan sinead aoife seamus callum ewan fraser angus
+hamish rhys gareth bronwen`.split(/\s+/));
 // Names that are also everyday words. Capitalised in the middle of a sentence they are names. At the start of one
 // they need a sign: a cue, a surname after them or a verb a person does. "Mark the file" and "Will you send it" stay clean.
 const AMBIGUOUS = new Set(`mark will bill rob pat sue frank jack don dean chase hunter mason carter parker taylor cooper baker
@@ -522,7 +525,7 @@ warehouse warmth warrant warranty warrior wary waterfall waveform weave weed wee
 wholesale wicked widow width wilderness wildlife willingness wink wit witch withdrawal wizard workforce workout workplace
 worldwide worm worship wrist yacht yarn yawn yearly yeast yoga yogurt zip zoo ping tweet revert rollback refactor rebase fetch
 clone lint parse cache throttle crop resize unmute rewind replay shuffle unfollow unsubscribe bookmark fax retry kudos bravo
-dude sweetie gentlemen`.split(/\s+/));
+dude sweetie gentlemen repo demo wiki portal`.split(/\s+/));
 // Endings that make an ordinary word whatever its stem, so the list above need not hold every abstract noun.
 const COMMON_ENDING = /(?:tion|sion|ness|ful|less|able|ible|ology|ously|ively|ically|ization|isation|ized|ised|izing|ising|ments?)s?$/;
 const commonCache = new Map();
@@ -793,7 +796,9 @@ function findNames(words) {
     const greeted = GREETINGS.has(before) && !breaks(i - 1);
     const introduced = direct && (before === "i'm" || /^(?:it|that)['’]s$/i.test(words[i - 1].word)
       || (before === "am" && key[i - 2] === "i") || (before === "is" && (key[i - 2] === "this" || key[i - 2] === "name")));
-    const paired = (before === "with" || before === "from" || before === "by") && direct && link(i) && solid(i + 1);
+    // "from Daniel Reyes", "by Zorvane Maltek" and "with Ivan and Aidan": two names together are people.
+    const paired = direct && link(i) && (((before === "with" || before === "from" || before === "by") && solid(i + 1))
+      || (before === "with" && key[i + 1] === "and" && link(i + 1) && solid(i + 2) && !orgCap(i + 2)));
     const cued = afterTitle || afterRole || named || afterVerb || greeted || introduced || paired;
     const listed = GIVEN.has(name) && (cap[i] || caps[i] || name.length > 3);
     const ambiguous = cap[i] && AMBIGUOUS.has(name);
@@ -1125,7 +1130,7 @@ export function findDetailSuggestions(words) {
     + ")(?:[- ](?:" + houseWords.join("|") + "))?";
   for (const match of raw.text.matchAll(new RegExp("(?<![\\p{L}\\d])(" + house + "),? (?:[\\p{Lu}\\d][\\p{L}\\d'\\u2019-]* ){1,4}?(?:Street|St|Road|Rd|Avenue"
     + "|Ave|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Place|Pl|Way|Terrace|Close|Crescent|Square|Highway|Hwy|Parkway|Circle|Row|Walk|Alley"
-    + "|Plaza|Gardens|Grove|Mews|Quay|Heights)(?![\\p{L}\\d])", "dgu"))) {
+    + "|Plaza|Gardens|Grove|Mews|Quay|Heights)(?![\\p{L}\\d])(?: (?:North|South|East|West|[NS][EW]?|[EW])(?![\\p{L}\\d]))?", "dgu"))) {
     // "In 2019 Wall Street fell" opens with a year, not a house number.
     if (!/^(?:19|20)\d{2}$/.test(match[1])) add("Address", match.indices[0], raw);
   }
