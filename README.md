@@ -2,17 +2,17 @@
 <h1 align="center">hushere.</h1>
 <p align="center">Made with <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"><strong>Cohere Transcribe 2 Nano</strong></a> · 450M parameters · WebGPU / WebAssembly</p>
 <p align="center"><strong>Share the recording. Leave the private details out.</strong></p>
-<p align="center"><a href="https://ax7k.github.io/hushcut/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushere/v8/README.md">Editor guide</a></p>
+<p align="center"><a href="https://ax7k.github.io/hushere/"><b>Run in your browser</b></a> · <a href="setup/README.md">Install locally</a> · <a href="Hushere/v8/README.md">Editor guide</a></p>
 
 Say you recorded a support call and want to use it to train new agents. The refund part is useful, but the caller’s name and phone number shouldn’t go along with it. Hushere takes those out of the audio and the transcript, lets you listen to the before and after, and lets you put back anything it got wrong.
 
-**How it works.** It runs in your browser. Cohere’s Transcribe 2 Nano turns the speech into text and says when each word starts and ends. Hushere then flags the private details for redaction. You have the final say: click any word to redact it or bring it back. The three examples come with their timings saved, so you can try them straight away without downloading the model.
+**How it works.** It runs in your browser. Cohere’s Transcribe 2 Nano turns the speech into text and says when each word starts and ends. Local rules then suggest which details to redact. You have the final say: click any word to redact it or bring it back. The three examples come with their timings saved, so you can try them straight away without downloading the model.
 
-[![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushcut/)
+[![One recording card with replaced details struck through and marked on the waveform, and the redacted text below it](Examples/browser.png)](https://ax7k.github.io/hushere/)
 
 ### Try it in 20 seconds
 
-[Open Hushere](https://ax7k.github.io/hushcut/), pick an example and press **Process audio**.
+[Open Hushere](https://ax7k.github.io/hushere/), pick an example and press **Process audio**.
 
 | Example | Who gets it | What is replaced |
 | --- | --- | --- |
@@ -27,21 +27,21 @@ The card shows exactly what changed. Each redacted detail is crossed out next to
 ### Run Nano without installing Python
 
 1. Press **Download model** the first time. When it finishes, the button changes to **Record my voice**. Press that, allow the microphone, and say something with made-up details, for example “Ask my colleague Ahmed to call me on 050 123 4567.”
-2. The transcript appears while you talk, with private details already replaced by placeholders. Keep going for as long as you need, up to ten minutes, then press **Stop & process**.
-3. Hushere turns the microphone off, finishes checking the last few seconds for exact word timings, and cuts the same details out of the audio. Copy the text, download the processed WAV, or click any word to change what is redacted.
+2. A draft transcript appears while you talk, with placeholders for details the rules pick up. Keep going for as long as you need, up to ten minutes, then press **Stop & process**.
+3. Hushere turns the microphone off, finishes checking any remaining audio for word timings, and cuts the same details out of the audio. Copy the text, download the processed WAV, or click any word to change what is redacted.
 
-Your audio never leaves the tab. Your browser downloads the model from Hugging Face on first use and may cache it for later. For files you already have, or recordings longer than ten minutes, use the Hushere desktop editor.
+Hushere processes microphone audio in the tab and doesn’t upload it. Your browser downloads the model from Hugging Face on first use and may cache it for later. For existing files, the desktop editor accepts audio up to 15 minutes and H.264/AAC MP4 video up to 3 minutes.
 
 | Browser engine | Model format | Approximate first download, including runtime |
 | --- | --- | --- |
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
 
-**What I measured.** I tested in desktop Edge. On an RTX 4060 laptop GPU with WebGPU, the live transcript refreshed about once a second through a 41-second recording, and stopping took 3.4 seconds. I haven’t timed CPU mode.
+**What I measured.** I tested in desktop Edge. On an RTX 4060 laptop GPU with WebGPU, a 41-second simulated recording produced 33 draft updates. The median gap was 1.05 seconds, and the final check took 3.4 seconds after I pressed stop. I haven’t timed CPU mode.
 
-**What it catches.** It flags people’s names, including ones it has never seen, from how they are written and used. It also flags places and organisations, phone, card, account and ID numbers in any grouping (read out as digits or spelled out in words), addresses, dates of birth, emails, links and handles. Swear words are always bleeped. Hushere also checks for repeated mentions. Review the result before sharing, since the rules can miss details or flag ordinary words. [189 test sentences](evaluation/check_names.mjs) check these rules. Spoken aliases are in English, and the export is a 24 kHz mono WAV.
+**What it catches.** It flags people’s names, including ones it has never seen, from how they are written and used. It also flags places and organisations, phone, card, account and ID numbers in several formats, including spoken digits, addresses, dates of birth, emails, links and handles. Flagged swear words get a beep even in spoken alias mode. Choose silence to mute them instead. Hushere also checks for repeated mentions. Review the result before sharing, since the rules can miss details or flag ordinary words. [189 test sentences](evaluation/check_names.mjs) check these rules. Spoken aliases are in English, and the export is a 24 kHz mono WAV.
 
-[Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushcut/classic.html) · [Desktop screenshot](Examples/editor.png)
+[Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushere/classic.html) · [Desktop screenshot](Examples/editor.png)
 
 ### How the desktop editor works
 
@@ -57,20 +57,22 @@ Try the [example WAV and receipt](Examples/sample-wav) with the [offline verifie
 Windows x64 · Python 3.12 · Edge · CPU or CUDA
 
 ```powershell
-git clone https://github.com/ax7k/hushcut.git
-cd hushcut
+git clone https://github.com/ax7k/hushere.git
+cd hushere
 .\setup\Setup.cmd
 .\setup\Doctor.cmd --probe
 & '.\Start here.cmd'
 ```
 
-[Setup options](setup/README.md) · [Open the local sample](http://127.0.0.1:18748/#sample)
+[Setup options](setup/README.md)
 
-Setup downloads about 920 MB of model files and a Python environment. After that everything runs on your machine. The editor takes up to 15 minutes of audio, or 3 minutes of H.264/AAC MP4.
+Once the desktop server starts, open `http://127.0.0.1:18748/#sample` in Edge.
+
+Setup downloads about 920 MB of model files and a Python environment. After that everything runs on your machine. The desktop app also lets you save edits and reopen them against the original file.
 
 ### How I tested the desktop export
 
-To test the export I made a 15-minute recording by repeating one synthetic voicemail 45 times, on an RTX 4060 laptop GPU. The test then opened the exported WAV, checked its SHA-256 against the receipt and read the samples in every range the receipt lists. **All 135 were silent.**
+To test the export I made a 15-minute recording by repeating one synthetic voicemail 45 times, on an RTX 4060 laptop GPU. The test then opened the exported WAV, checked its SHA-256 against the receipt and read the samples in every range the receipt lists. **All 135 selected intervals were silent.** This checks that the export applied the edits. It doesn’t measure how often the app finds private details.
 
 [Measured result](evaluation/dense-v8.json) · [Export test](evaluation/check_dense.py) · [Restore tests](evaluation/check_resume.py)
 

@@ -12,11 +12,11 @@ function status(s){
 // Each example has to hold up: the words were said for a reason, and the next audience has no use for them.
 const examples=[
  {id:'call',label:'Training call',title:'A call kept as a training example',
-  why:'The caller’s verification details are redacted, so the call is safe to use for training new agents.'},
+  why:'New agents need to hear how the refund was handled. They don’t need the caller’s name or phone number.'},
  {id:'prompt',label:'AI prompt',title:'A request dictated to an AI assistant',
   why:'Your colleague’s name and your phone number belong in the email, but the assistant can write it without knowing them. It gets placeholders and you fill in the rest.'},
  {id:'podcast',label:'Podcast clip',title:'A podcast clip before it is published',
-  why:'It’s a good story with a bit too much swearing for a public episode. Those words are blurred here and bleeped in the audio.'},
+  why:'It’s a good story with a bit too much swearing for a public episode. Process the clip to hear a beep in place of each highlighted word.'},
 ];
 const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 // "2 details and 3 swear words"
@@ -216,7 +216,7 @@ function refresh(){
  $('save').hidden=demo||!hidden.length;
  $('all').hidden=!remaining||reviewing;
  $('clear').textContent=hidden.length?'Restore all':'Redact all';
- // Swear words are always bleeped, so spoken aliases only apply when something else is replaced too.
+ // Unless silenced, selected swear words are bleeped, so spoken aliases only apply when something else is replaced too.
  const mode=$('mode').value,bleeped=mode==='tone'||hidden.every(g=>g.label==='Profanity');
  const sounded=mode==='silence'?'silence':bleeped?'a beep':'spoken aliases';
  $('summary').textContent=(suggested.length?tally(suggested)+' detected':'No automatic matches')
