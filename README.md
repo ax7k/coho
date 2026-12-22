@@ -27,12 +27,31 @@ The card shows exactly what changed. Each redacted detail is crossed out next to
 ### Run Nano without installing Python
 
 1. Press **Download model** the first time. When it finishes, the button changes to **Record my voice**. Press that, allow the microphone, and say something with made-up details, for example “Ask my colleague Ahmed to call me on 050 123 4567.”
-2. A draft transcript appears while you talk, with placeholders for details the rules pick up. Keep going for as long as you need, up to ten minutes, then press **Stop & process**.
+2. A draft transcript appears while you talk, with placeholders for details the rules pick up and without the “um”s. Keep going for as long as you need, up to ten minutes, then press **Stop & process**.
 3. Hushere turns the microphone off, finishes checking any remaining audio for word timings, and cuts the same details out of the audio. Copy the text, download the processed WAV, or click any word to change what is redacted.
 
-Hushere processes microphone audio in the tab and doesn’t upload it. Your browser downloads the model from Hugging Face on first use and may cache it for later. For existing files, the desktop editor accepts audio up to 15 minutes and H.264/AAC MP4 video up to 3 minutes.
+Hushere processes the audio in the tab and doesn’t upload it. Your browser downloads the model from Hugging Face on first use and may cache it for later.
 
-| Browser engine | Model format | Approximate first download, including runtime |
+Already have a recording? Press **Open a file** or drop it on the page. It takes audio or video up to 15 minutes, as long as your browser can play it. You get back the sound and the subtitles. To export the video itself, use the desktop editor, which takes H.264/AAC MP4 up to 3 minutes.
+
+### Dictate into any app
+
+Press **Float over other apps** and a small recorder stays on top of whatever you are doing. Press it, talk, press it again, and paste. The text is copied for you, even if you have already gone back to your document.
+
+- **Hide details** copies `[Person A]` instead of the name. Paste a reply into the recorder and the real names go back in, ready to copy.
+- **Play button** lets the play button on your headphones or keyboard start and stop it.
+- **As spoken** can be changed to **Polished**, **Email**, **Message** or **Notes**.
+
+The recorder needs Chrome or Edge on a computer. I tested it in Edge. A web page can’t type into other apps or listen for a shortcut, so pasting is up to you. If you want both inside the browser, there is an [optional extension](extension): open `chrome://extensions` or `edge://extensions`, turn on developer mode, choose **Load unpacked** and pick the folder. Ctrl+Shift+9 then starts and stops Hushere from any tab and types the text where your cursor was when you started. If there is nowhere to type, it copies the text. The page works the same without it.
+
+### More you can do with a recording
+
+- **Put the real names back.** Send the redacted text to an assistant, paste its reply, and the placeholders turn back into the real details.
+- **Your words.** List names it should always spell right and words it should always hide. The lists stay in your browser.
+- **Subtitles.** Download an SRT file with the same details left out.
+- **Rewriting.** A second, optional model turns the text into an email, a message or notes. It is [Qwen3 0.6B](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX-OPT), a 355 MB download with WebGPU or 403 MB on the CPU. It downloads only if you ask for it and also runs in the tab. It sees placeholders, never the details you hid. A model this small makes mistakes, so if a rewrite drops a name, a number, a day or a “not”, Hushere keeps your own words. Read the rest before you send it.
+
+| Browser engine | Nano format | Approximate first download, including runtime |
 | --- | --- | --- |
 | WebGPU with shader-f16 | Q4F16 | 405 MB |
 | CPU via WebAssembly | Q4 | 580 MB |
@@ -40,6 +59,8 @@ Hushere processes microphone audio in the tab and doesn’t upload it. Your brow
 **What I measured.** I tested in desktop Edge. On an RTX 4060 laptop GPU with WebGPU, a 41-second simulated recording produced 33 draft updates. The median gap was 1.05 seconds, and the final check took 3.4 seconds after I pressed stop. I haven’t timed CPU mode.
 
 **What it catches.** It flags people’s names, including ones it has never seen, from how they are written and used. It also flags places and organisations, phone, card, account and ID numbers in several formats, including spoken digits, addresses, dates of birth, emails, links and handles. Flagged swear words get a beep even in spoken alias mode. Choose silence to mute them instead. Hushere also checks for repeated mentions. Review the result before sharing, since the rules can miss details or flag ordinary words. [189 test sentences](evaluation/check_names.mjs) check these rules. Spoken aliases are in English, and the export is a 24 kHz mono WAV.
+
+**What it tidies.** In your own recordings, Hushere cuts “um” and “uh”, words said twice by accident, and empty phrases such as “you know”, from both the text and the audio. When you correct yourself, “at two, no wait, at three” becomes “at three”. Click a cut to put it back, or switch off **Filler words**, **Repeats** or **Corrections** for the whole recording. It leaves in anything that might carry meaning, so “very, very good” stays as you said it. Silence mode mutes fillers instead of cutting them, which keeps the timing. A pause in the wrong place doesn’t hide a detail either: “the code is, um, 4829” is still a code. Tidying and rewriting work in English for now. [150 checks](evaluation/check_tidy.mjs) cover the tidying and [another 55](evaluation/check_extras.mjs) cover your words, names, subtitles and rewriting.
 
 [Browser implementation and credits](docs/NOTES.md) · [Original offline demo](https://ax7k.github.io/hushere/classic.html) · [Desktop screenshot](Examples/editor.png)
 

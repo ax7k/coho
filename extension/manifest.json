@@ -1,0 +1,40 @@
+{
+ "manifest_version": 3,
+ "name": "Hushere shortcut",
+ "version": "1.0",
+ "minimum_chrome_version": "116",
+ "description": "Start and stop Hushere from any tab or app, and have the text typed where your cursor was.",
+ "permissions": [
+  "activeTab",
+  "scripting",
+  "offscreen",
+  "clipboardWrite"
+ ],
+ "background": {
+  "service_worker": "background.js"
+ },
+ "action": {
+  "default_title": "Start or stop Hushere"
+ },
+ "commands": {
+  "toggle": {
+   "suggested_key": {
+    "default": "Ctrl+Shift+9"
+   },
+   "description": "Start or stop recording",
+   "global": true
+  }
+ },
+ "content_scripts": [
+  {
+   "matches": [
+    "https://ax7k.github.io/hushere/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+   ],
+   "js": [
+    "page.js"
+   ]
+  }
+ ]
+}

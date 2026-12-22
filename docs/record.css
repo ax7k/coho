@@ -57,7 +57,7 @@ p,small,footer,label{color:var(--soft);font-size:14px}
 :focus-visible,.track:focus-within{outline:3px solid #9778ff;outline-offset:2px}
 
 /* Controls */
-button,select{font:600 14px/1.25 var(--font);color:#473379;background-color:white;border:1px solid #d5cfe5;border-radius:999px;padding:10px 16px;cursor:pointer;
+button,select,summary{font:600 14px/1.25 var(--font);color:#473379;background-color:white;border:1px solid #d5cfe5;border-radius:999px;padding:10px 16px;cursor:pointer;
  transition:transform .55s var(--spring),background-color .18s,border-color .18s,color .18s,box-shadow .28s,opacity .2s}
 button:disabled,select:disabled{opacity:.6;cursor:default}
 select{appearance:none;padding-right:38px;background-repeat:no-repeat;background-size:5px 5px;
@@ -155,10 +155,14 @@ input[type=range]{opacity:0;cursor:pointer}
 .words .done{background-color:var(--mint);color:var(--mint-ink)}
 .words .done s{color:#7d7891;font-weight:400;margin-right:7px}
 .words .done b{font-weight:650}
+/* A filler has nothing in its place, so it steps back instead of standing out. */
+.words .cut,.words .cut.done{background-color:#f3f1f8;color:#6b657c;font-weight:400;padding-inline:6px}
+.words .cut.done s{margin-right:0}
 @media(hover:hover){
  .words button:hover:enabled{background-color:#e0d6ff;transform:none}
  .words .tag:hover:enabled{transform:translateY(-1px) scale(1.03)}
  .words .done:hover:enabled{background-color:#bdecdc}
+ .words .cut:hover:enabled{background-color:#e4e0ee}
 }
 .words button:active:enabled{transform:scale(.93,.88)}
 .words .active{box-shadow:0 0 0 2px #8764e1;transform:scale(1.04)}
@@ -181,6 +185,7 @@ input[type=range]{opacity:0;cursor:pointer}
 /* Redact by category */
 .categories{display:flex;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid #ebe8f4;padding-top:14px;margin-top:16px;font-size:14px}
 .categories b{margin-right:4px}
+.categories button+b{margin-left:12px}
 .categories button{display:inline-flex;gap:7px;align-items:center;padding:7px 12px 7px 9px;font-size:13px}
 .categories button:before{content:'';display:grid;place-items:center;width:16px;height:16px;border-radius:6px;border:1px solid #bbb4ce;font-size:11px;line-height:1;transition:background-color .18s,border-color .18s}
 .categories button[aria-pressed=true]{background-color:#e5f8f1;border-color:#afe0d0;color:#075947}
@@ -196,12 +201,20 @@ input[type=range]{opacity:0;cursor:pointer}
 .tools select{min-width:178px;justify-content:space-between}
 .step{margin-top:12px;background:#fbfaff;border-style:dashed;border-color:#cfc6ea}
 .step .bar{flex-wrap:nowrap}
-.step .bar button{flex:none}
+.step .bar button,.write{flex:none}
+.write{display:flex;align-items:center;gap:8px}
+.write .get{background-color:var(--violet);color:white;border-color:transparent}
+@media(hover:hover){.write .get:hover:enabled{background-color:var(--deep)}}
 .step .bar button.ok{background-color:var(--mint);border-color:#afe0d0;color:var(--mint-ink);animation:jelly .6s}
 .step p{font-size:16px;line-height:1.7;color:#2b2540;margin-top:12px;overflow-wrap:anywhere}
 .step mark{background:var(--mint);color:var(--mint-ink);border-radius:7px;padding:2px 6px;font:600 .9em ui-monospace,Consolas,monospace;white-space:nowrap}
+.step p{white-space:pre-wrap}
+textarea{display:block;width:100%;margin-top:12px;padding:12px 16px;border:1px solid #d5cfe5;border-radius:18px;background:white;color:#2b2540;
+ font:400 16px/1.55 var(--font);resize:vertical;min-height:52px;transition:border-color .18s;scrollbar-width:thin}
+textarea:hover{border-color:#a48cf0}
+textarea::placeholder{color:#7a7390}
 .foot{justify-content:flex-end}
-.foot:has(.save:not([hidden])){margin-top:12px}
+.foot:has(button:not([hidden])){margin-top:12px}
 
 /* Try it yourself */
 /* The panel's colour is painted twice: solid underneath the backdrop, and as a see-through coat over it.
@@ -212,13 +225,32 @@ input[type=range]{opacity:0;cursor:pointer}
 #studio h1{font-size:32px}
 #studio p{color:#ede8ff;margin-top:10px}
 #studio .bar:first-child{gap:18px}
-.record{min-width:220px}
+.record{width:330px;max-width:100%}
+#studio .bar:first-child>div:first-child{flex:1;min-width:260px}
+#studio .bar:first-child p{max-width:56ch;text-wrap:pretty}
 #mic{--halo:#ffb3bd80;width:100%;justify-content:center;min-height:60px;padding-inline:28px;background-color:white;color:#46229e;border:0;font-size:17px}
 #mic:disabled{animation:breathe 1.6s ease-in-out infinite}
 @media(hover:hover){#mic:hover:enabled{background-color:#f6f2ff;transform:translateY(-2px) scale(1.02)}}
 #mic:active:enabled{transform:scale(.96,.91)}
 #mic.on{background-color:#ffe1e3;color:#8f1736;animation:halo 1.5s ease-out infinite}
 #mic.on svg{display:none}
+.ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ways button{flex:1;padding-inline:12px;white-space:nowrap}
+.ways button,#dictionary summary{background-color:#ffffff1f;color:white;border-color:#ffffff59}
+@media(hover:hover){.ways button:hover:enabled,#dictionary summary:hover{background-color:#ffffff33}}
+#studio.drop{outline:3px dashed #cabaff;outline-offset:-10px}
+/* Your words: two lists under one pill. */
+#dictionary{margin-top:16px}
+#dictionary summary{display:inline-flex;align-items:center;gap:9px;list-style:none}
+#dictionary summary::-webkit-details-marker{display:none}
+#dictionary summary:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;rotate:-45deg;transition:rotate .4s var(--glide)}
+#dictionary[open] summary:before{rotate:45deg}
+#dictionary summary small{color:#ded5ff;font-size:13px;font-weight:400}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.lists label{color:#ede8ff;font-weight:600}
+.lists textarea{margin-top:7px;background:#1b113fb3;color:white;border-color:#ffffff40}
+.lists textarea::placeholder{color:#b3a6d9}
+#studio #dictionary p{font-size:13px}
 /* A download arrow while a press means downloading the model, the microphone once it means recording. */
 #mic .fetch,#mic.get .voice{display:none}
 #mic.get .fetch{display:inline}
@@ -264,11 +296,16 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-si
  #studio{padding:22px 20px 18px;border-radius:24px}
  #studio h1{font-size:26px}
  .record{width:100%}
+ #studio .bar:first-child>div:first-child{flex:1 1 100%;min-width:0}
+ .write{width:100%;justify-content:space-between}
+ .lists{grid-template-columns:1fr}
+ .step .bar{flex-wrap:wrap}
+ .foot button{flex:1}
  .wide{display:none}
  .engine label{display:flex;flex-wrap:wrap;gap:6px}
  .engine select{margin:0}
 }
-@media(max-width:480px){.categories b{width:100%}}
+@media(max-width:480px){.categories b{width:100%}.categories button+b{margin-left:0}}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition-duration:.01ms!important}
 }

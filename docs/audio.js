@@ -14,9 +14,8 @@ const beep=Float32Array.from({length:rate*.32},(_,i)=>{
  return .135*gain*Math.sin(2*Math.PI*1000*i/rate);
 });
 
-export function createAliases(){
- const categories=new Map();
- return g=>{
+export function createAliases(categories=new Map()){
+ const alias=g=>{
   // A swear word needs no identity. Every one is the same bleep.
   if(g.label==='Profanity')return 'bleep';
   // Every label the detector returns has a kind here, and every kind has a recorded clip in aliases.wav.
@@ -46,6 +45,9 @@ export function createAliases(){
   }
   return ids.get(key);
  };
+ // A copy that carries on from here without changing this one.
+ alias.fork=()=>createAliases(new Map([...categories].map(([kind,ids])=>[kind,new Map(ids)])));
+ return alias;
 }
 
 export function voiceBank(pcm,index){
@@ -63,6 +65,30 @@ export function voiceBank(pcm,index){
  };
 }
 
+// The middle of the quietest 10 ms between two times, as a sample position.
+function quietest(input,from,to){
+ let least=Infinity,at=Math.round(from*rate);
+ for(let i=at;i<=to*rate;i+=60){
+  let energy=0;
+  for(let j=Math.max(0,i-120);j<Math.min(input.length,i+120);j+=2)energy+=input[j]*input[j];
+  if(energy<least){least=energy;at=i}
+ }
+ return at;
+}
+// Where to cut a filler: at a quiet point on each side, so the words next to it keep their first and last sounds.
+// The pauses around it close up to about a third of a second, the length of an ordinary breath between words.
+function around(input,g){
+ const until=Math.min(g.after,input.length/rate);
+ let start=quietest(input,Math.max(g.before,g.start-.08),g.start+.03)/rate;
+ let end=quietest(input,Math.max(start,g.end-.03),Math.max(g.end-.03,Math.min(until,g.end+.08)))/rate;
+ const spare=start-g.before+until-end-.33;
+ if(spare>0){
+  const early=Math.min(spare,Math.max(0,start-g.before-.15));
+  start-=early;end+=Math.min(spare-early,Math.max(0,until-end-.15));
+ }
+ return [Math.floor(start*rate),Math.ceil(end*rate)];
+}
+
 export function render(input,groups,mode,voices){
  const parts=[],marks=[];let offset=0,length=0;
  function push(a){parts.push(a);length+=a.length}
@@ -74,15 +100,24 @@ export function render(input,groups,mode,voices){
   }
   push(a)
  }
- for(const g of groups){
-  const start=Math.max(offset,Math.floor((g.start-.065)*rate));
-  const end=Math.min(input.length,Math.ceil((g.end+.095)*rate));
+ for(let i=0;i<groups.length;i++){
+  let g=groups[i];
+  const members=[g],gone=g.gone??g.cut;
+  // Neighbours that all go are one cut, so no scrap of the pause between them is left behind.
+  while(gone&&groups[i+1]&&(groups[i+1].gone??groups[i+1].cut)&&groups[i+1].before===g.end){
+   members.push(groups[++i]);
+   g={...g,end:groups[i].end,after:groups[i].after};
+  }
+  const [from,to]=gone?around(input,g):[Math.floor((g.start-.065)*rate),Math.ceil((g.end+.095)*rate)];
+  const start=Math.max(offset,from),end=Math.max(start,Math.min(input.length,to));
   keep(start);
   const at=length;
   if(mode==='silence')push(new Float32Array(end-start));
+  // Nothing takes the place of a filler. Silence mode mutes it instead, which keeps the timing.
+  else if(gone);
   else if(mode==='tone'||g.label==='Profanity')push(beep);
   else push(voices(g.alias));
-  marks.push({g,start:at/rate,end:length/rate,shift:(length-end)/rate});
+  for(const member of members)marks.push({g:member,start:at/rate,end:length/rate,shift:(length-end)/rate});
   offset=end;
  }
  keep(input.length);

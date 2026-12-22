@@ -4,7 +4,9 @@ Run from anywhere with Python Playwright and Edge installed:
 
     python evaluation/check_microphone.py            local docs folder
     python evaluation/check_microphone.py live       https://ax7k.github.io/hushere/
-    python evaluation/check_microphone.py profile=<folder>   reuse a browser profile that already cached Nano
+    python evaluation/check_microphone.py profile=<folder> port=18996   reuse a browser profile that already cached Nano
+
+The browser keeps the model per address, so reusing it takes the same port as well as the same profile.
 
 A fresh profile downloads Nano (about 405 MB with WebGPU). The fake microphone replays docs/prompt.wav
 in a loop, so a recording longer than the clip repeats the example. Screenshots go to scratch/.
@@ -25,7 +27,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(docs)))
+port = int(next((a.split('=', 1)[1] for a in sys.argv if a.startswith('port=')), 0))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=str(docs)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = 'https://ax7k.github.io/hushere/' if 'live' in sys.argv else f'http://127.0.0.1:{srv.server_port}/'
 fake = (docs / 'prompt.wav').resolve()

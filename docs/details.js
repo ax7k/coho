@@ -531,7 +531,7 @@ const COMMON_ENDING = /(?:tion|sion|ness|ful|less|able|ible|ology|ously|ively|ic
 const commonCache = new Map();
 // True for a word in COMMON or an inflection of one: "Meetings", "Honestly", "Stopped", "Don't".
 // "-er" is not stripped, because Walker, Baker and Fuller are surnames. The usual comparatives are in the list itself.
-function commonWord(key) {
+export function commonWord(key) {
   let known = commonCache.get(key);
   if (known !== undefined) return known;
   const has = (stem) => stem.length > 1 && (COMMON.has(stem) || NUMBER_WORDS.has(stem));
