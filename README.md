@@ -26,7 +26,7 @@ The card shows exactly what changed. Each redacted detail is crossed out next to
 
 ### Run Nano without installing Python
 
-1. Press **Download model** the first time. When it finishes, the button changes to **Record my voice**. Press that, allow the microphone, and say something with made-up details, for example “Ask my colleague Ahmed to call me on 050 123 4567.”
+1. Press **Download model** the first time. When it finishes, the button changes to **Record my voice**. On later visits, **Load & record** loads the cached model and starts recording in one click. Allow microphone access, wait for the waveform, and say something with made-up details, for example “Ask my colleague Ahmed to call me on 050 123 4567.”
 2. A draft transcript appears while you talk, with placeholders for details the rules pick up and without the “um”s. Keep going for as long as you need, then press **Stop & process**.
 3. Coho turns the microphone off, finishes checking any remaining audio for word timings, and cuts the same details out of the audio. Copy the text, download the processed WAV, or click any word to change what is redacted.
 
@@ -36,27 +36,33 @@ Already have a recording? Press **Open a file** or drop it on the page. It takes
 
 ### Dictate into any app
 
-Press **Float over other apps** and a small recorder stays on top of whatever you are doing. Press it, talk, press it again, and paste. The text is copied for you, even if you have already gone back to your document.
+Open **Tools & settings** and choose **Float over other apps**. Press **Record**, talk, then press **Stop**. Look for **Tidied · copied** before pasting. Use **Copy** to copy the visible text again if you need it.
 
 - **Hide details** copies `[Person A]` instead of the name. Paste a reply into the recorder and the real names go back in, ready to copy.
-- **Headphone button** lets the play button on your headphones or keyboard start and stop it.
-- **Tidied** leaves out the “um”s. Pick **Word for word**, **Polished**, **Email**, **Message** or **Notes** from the menu instead, before or after you talk. The text on show changes and the new version is copied.
-- **PC sound** records the other people on a call together with you. When Coho hears someone talking, it offers to **Take notes** or **Transcribe**. Tick **Start by itself** and it records without asking, from the first words of the call, and stops after two minutes without speech. A web page can’t see your meeting app, so you share the sound once each time you open Coho. Tell people before you record them.
+- **Headphone shortcut** is off by default. Enable it in the floating recorder settings to start or stop dictation with the play button on your headphones or keyboard.
+- **Tidied** removes fillers and false starts. Choose **Word for word** to keep them. Changing the format after recording copies the new version with your current redactions. Wait for the confirmation above the text. **Polished**, **Email**, **Message** and **Notes** use the optional rewriting model.
+- **Include PC sound** in the floating recorder settings adds the other side of a call. If Coho hears speech, it can offer to **Take notes** or **Transcribe**.
 - Click any word in the text to hide or show it. The new version is copied for you.
 
 The recorder needs Chrome or Edge on a computer. I tested it in Edge. A web page can’t type into other apps or listen for a shortcut, so pasting is up to you. If you want both inside the browser, there is an [optional extension](extension): open `chrome://extensions` or `edge://extensions`, turn on developer mode, choose **Load unpacked** and pick the folder. Ctrl+Shift+9 then starts and stops Coho from any tab and types the text where your cursor was when you started. If there is nowhere to type, it copies the text. The page works the same without it.
 
+### Record a call
+
+Open **Tools & settings** and select **Add PC sound**. Choose a tab or screen and turn on audio in the browser prompt. Share once and Coho includes that sound alongside your mic until you stop sharing. Tell everyone before recording.
+
+For hands-free calls, turn on **Start recording when someone speaks**. Coho checks the shared audio locally for speech, then starts recording with your microphone. This works on the page or in the floating recorder. Automatic recordings stop after two minutes without speech or when sharing ends. Turn off the checkbox to prevent future starts. **Stop sharing** clears this preference. A recording you started manually continues on the mic when sharing ends.
+
 ### Tell it what to do
 
-Press **Say a command**, or the speech bubble in the small recorder, and say what you want: “copy the tidied one”, “copy the normal transcript”, “show the first name”, “hide all numbers”, “make it an email”, “play the original”, “download the text”, “take notes” or “undo”. Say “what can I say?” to hear more. It stops listening when you do.
+Press **Say a command** in the floating recorder or under **Tools & settings** on the page. Wait for the tone in the floating window, then speak. Try “What can I say?”, “Show the first name”, “Copy the tidied one” or “Make it an email”. Coho stops listening when you finish speaking. You can skip **Record** for commands.
 
-You can also start a normal recording with “Coho, copy that”, or end one with “Coho, stop”. Nano writes down what you said and fixed rules work out what you meant, so there is no extra model. Discarding a recording asks for a “yes” first. A browser wants a real click to share the computer’s sound or choose a file.
+With just your microphone, you can also press **Record**, say “Coho, copy that” and stop. Saying “Coho, stop” ends a dictation. When PC sound is included, use **Say a command** separately so other people on a call can’t trigger actions. Discarding a recording asks for a “yes” first.
 
 ### Long recordings and saving
 
-There is no time limit on the text. Past 15 minutes Coho keeps the audio compressed, about 10 MB an hour, and carries on for up to two hours of sound. Near the end it asks if you want to start a new recording. If you don’t answer, it carries on with the text. If you never need the sound, set **Keep** to **Text only**.
+There is no time limit on the text. Past 15 minutes Coho keeps the audio compressed, about 10 MB an hour, and carries on for up to two hours of sound. Near the end it asks if you want to start a new recording. If you don’t answer, it carries on with the text. If you never need the sound, open **Tools** and set **Keep** to **Text only**.
 
-Recordings are saved in your browser every few seconds while you talk. If the tab closes or the browser crashes, open the page again and look under **Saved recordings**. You can open, download or delete them there. They include the private details as you said them, so delete what you no longer need, or switch saving off.
+Recordings are saved in your browser every few seconds while you talk. If the tab closes or the browser crashes, open the page again and open **Recordings**. You can open, download or delete them there. They include the private details as you said them, so delete what you no longer need, or switch saving off.
 
 ### More you can do with a recording
 

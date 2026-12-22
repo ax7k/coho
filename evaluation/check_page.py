@@ -63,7 +63,7 @@ with sync_playwright() as w:
     keep = """([names])=>caches.open('transformers-cache').then(k=>Promise.all(names.map(name=>k.put('https://huggingface.co/onnx-community/cohere-transcribe-2.0-nano-ONNX/resolve/x/onnx/'+name,new Response('x')))))"""
     expect(l('#micText')).to_have_text(f'Download model · {whole} MB')
     for names, says in [([f'encoder_model_{kind}.onnx', f'decoder_model_merged_{kind}.onnx'], f'Download model · {whole} MB'),
-                        ([f'encoder_model_{kind}.onnx_data'], f'Finish download · {rest} MB'), ([f'decoder_model_merged_{kind}.onnx_data'], 'Record my voice')]:
+                        ([f'encoder_model_{kind}.onnx_data'], f'Finish download · {rest} MB'), ([f'decoder_model_merged_{kind}.onnx_data'], 'Load & record')]:
         p.evaluate(keep, [names])
         p.reload()
         expect(l('#open')).to_be_enabled(timeout=20000)
@@ -73,7 +73,7 @@ with sync_playwright() as w:
     expect(l('#micText')).to_have_text(f'Download model · {whole} MB', timeout=20000)
 
     # Your words, before anything is opened.
-    l('#dictionary summary').click()
+    l('#dictionaryToggle').click()
     l('#spellings').fill('Zorvane')
     l('#hides').fill('project falcon')
     expect(l('#dictionaryNote')).to_have_text('1 spelling · 1 always hidden')
@@ -156,7 +156,22 @@ with sync_playwright() as w:
     p.reload()
     expect(l('#dictionaryNote')).to_have_text('1 spelling · 2 always hidden')
     expect(l('#open')).to_be_enabled(timeout=20000)
-    l('#dictionary summary').click()
+    l('#dictionaryToggle').click()
+    expect(l('#dictionary')).to_be_visible()
+    l('#toolsToggle').click()
+    expect(l('#dictionary')).to_be_hidden()
+    expect(l('#recorderTools')).to_be_visible()
+    expect(l('#device')).to_be_visible()
+    l('#toolsToggle').press('Escape')
+    expect(l('#toolsToggle')).to_be_focused()
+    expect(l('#recorderTools')).to_be_hidden()
+    l('#savedToggle').click()
+    expect(l('#saved')).to_be_visible()
+    l('#savedOn').uncheck()
+    expect(l('#storageStatus')).to_contain_text('Autosave off')
+    l('#savedOn').check()
+    l('#savedToggle').click()
+    expect(l('#saved')).to_be_hidden()
     l('#studio').screenshot(path=str(out / 'page-studio.png'))
     p.set_viewport_size({'width': 360, 'height': 780})
     assert p.evaluate('document.documentElement.scrollWidth') <= 360

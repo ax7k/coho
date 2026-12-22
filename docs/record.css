@@ -219,36 +219,48 @@ textarea::placeholder{color:#7a7390}
 /* Try it yourself */
 /* The panel's colour is painted twice: solid underneath the backdrop, and as a see-through coat over it.
    The flow passes between the two, so it shows through the panel without changing the panel's colour. */
-#studio{position:relative;margin-top:24px;scroll-margin-top:15px;padding:28px 34px 20px;border-radius:28px;color:white;
+#studio{position:relative;margin-top:24px;scroll-margin-top:15px;padding:28px 34px 12px;border-radius:28px;color:white;
  background:linear-gradient(112deg,#23144680,#41258c80 72%,#5933bd80)}
 #studio:before{content:'';position:absolute;inset:0;z-index:-3;border-radius:inherit;background:linear-gradient(112deg,#231446,#41258c 72%,#5933bd)}
-#studio h1{font-size:32px}
+#studio :focus-visible{outline-color:#a0ffe3}
 #studio p{color:#ede8ff;margin-top:10px}
-#studio .bar:first-child{gap:18px}
-.record{width:330px;max-width:100%}
-#studio .bar:first-child>div:first-child{flex:1;min-width:260px}
-#studio .bar:first-child p{max-width:56ch;text-wrap:pretty}
-#mic{--halo:#ffb3bd80;width:100%;justify-content:center;min-height:60px;padding-inline:28px;background-color:white;color:#46229e;border:0;font-size:17px}
+.studioHead,.studioBar,.studioNav,.local,.studioNav button{display:flex;align-items:center}
+.studioHead,.studioBar{justify-content:space-between;gap:16px}
+.studioHead{padding:4px 0 8px}
+#studioTitle{font-size:32px;line-height:1.15;letter-spacing:-.04em}
+#studio .studioHead p{font-size:16px;line-height:1.55;margin-top:7px;text-wrap:pretty}
+#open{position:relative;border:0;border-radius:3px;background:none;padding:0;font:inherit;font-weight:600;color:white;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#cab9ff}
+#open:after{content:'';position:absolute;inset:-8px -2px}
+#open:hover:enabled{color:#a8ffe5;transform:none;text-decoration-color:currentColor}
+.studioBar{margin-top:18px;border-top:1px solid #ffffff38;padding-top:9px;gap:8px;flex-wrap:wrap}
+.local{gap:7px;color:#e2dbf8;font-size:13px}
+.local svg{width:15px;height:15px}
+.studioNav{margin:0 -10px 0 auto;gap:6px}
+.studioNav button{color:#f5f2ff;background:transparent;border:0;border-radius:10px;padding:0 11px;min-height:42px;font-weight:500}
+.studioNav svg{margin-right:7px}
+.studioNav span{white-space:pre}
+.studioNav button[aria-expanded=true],.studioNav button:hover:enabled{background:#ffffff20;color:white;transform:none}
+#sharing{margin-top:14px;padding:12px 15px;background:#11072c57;border-radius:16px}
+#sharing b,#sharing label{display:flex;gap:8px;align-items:center;color:white;font-size:14px}
+#sharing b:before{content:'';width:8px;height:8px;border-radius:50%;background:#87ffda}
+#sharing input{margin:0;accent-color:#87ffda;width:17px;height:17px}
+#sharing small{display:block;margin-top:6px;color:#e6ddff}
+#soundOff{background:#a8ffe5;color:#15342e;border:0;padding:8px 12px;font-size:13px}
+#mic{--halo:#ffb3bd80;width:282px;max-width:100%;flex-shrink:0;box-shadow:0 4px 16px #1c0a4b29;justify-content:center;min-height:56px;padding-inline:16px;background-color:white;color:#46229e;border:0;font-size:17px}
 #mic:disabled{animation:breathe 1.6s ease-in-out infinite}
 @media(hover:hover){#mic:hover:enabled{background-color:#f6f2ff;transform:translateY(-2px) scale(1.02)}}
 #mic:active:enabled{transform:scale(.96,.91)}
 #mic.on{background-color:#ffe1e3;color:#8f1736;animation:halo 1.5s ease-out infinite}
 #mic.on svg{display:none}
-.ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ways button{flex:1;padding-inline:12px;white-space:nowrap}
-.ways button,#dictionary summary,#saved summary,#saved button{background-color:#ffffff1f;color:white;border-color:#ffffff59}
-@media(hover:hover){.ways button:hover:enabled,#dictionary summary:hover,#saved summary:hover,#saved button:hover:enabled{background-color:#ffffff33}}
+.drawer{margin-top:8px;padding:18px 20px;background:#1e0e473d;border-radius:18px}
+.drawer>small{color:#ede8ff;font-size:14px}
+.ways{display:flex;flex-wrap:wrap;gap:8px}
+.ways button,#saved button{background-color:#ffffff18;color:white;border-color:#ffffff45}
+@media(hover:hover){.ways button:hover:enabled,#saved button:hover:enabled{background-color:#ffffff30}}
 .ways [aria-pressed=true],.ways [aria-pressed=true]:hover:enabled{background-color:#7ff9cf;color:#12352c;border-color:transparent}
 /* Only the words of this one were kept. */
 .wordsOnly .player,.wordsOnly .tools label{display:none}
 #studio.drop{outline:3px dashed #cabaff;outline-offset:-10px}
-/* Your words: two lists under one pill. */
-#dictionary,#saved{margin-top:16px}
-#dictionary summary,#saved summary{display:inline-flex;align-items:center;gap:9px;list-style:none}
-#dictionary summary::-webkit-details-marker,#saved summary::-webkit-details-marker{display:none}
-#dictionary summary:before,#saved summary:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;rotate:-45deg;transition:rotate .4s var(--glide)}
-#dictionary[open] summary:before,#saved[open] summary:before{rotate:45deg}
-#dictionary summary small,#saved summary small{color:#ded5ff;font-size:13px;font-weight:400}
 .lists{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 .lists label{color:#ede8ff;font-weight:600}
 .lists textarea{margin-top:7px;background:#1b113fb3;color:white;border-color:#ffffff40}
@@ -302,10 +314,17 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-si
  .actions:empty{display:none}
  .primary{flex:1}
  .save{width:100%}
- #studio{padding:22px 20px 18px;border-radius:24px}
- #studio h1{font-size:26px}
- .record{width:100%}
- #studio .bar:first-child>div:first-child{flex:1 1 100%;min-width:0}
+ #studio{padding:22px 20px 10px;border-radius:24px}
+ #studioTitle{font-size:26px}
+ .studioHead{flex-direction:column;align-items:stretch;padding:0}
+ #mic{width:100%}
+ .studioBar{flex-direction:column;gap:4px;margin-top:16px;padding-top:12px}
+ .studioNav{width:100%;justify-content:space-between;gap:0;margin:0}
+ .studioNav button{padding:0 6px;min-height:44px}
+ .drawer{padding:16px;margin-top:4px}
+ .ways button{flex:auto}
+ #savedList li{flex-wrap:wrap}
+ #savedList div{flex-basis:100%}
  .write{width:100%;justify-content:space-between}
  .lists{grid-template-columns:1fr}
  .step .bar{flex-wrap:wrap}
@@ -314,6 +333,8 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-si
  .engine label{display:flex;flex-wrap:wrap;gap:6px}
  .engine select{margin:0}
 }
+@media(max-width:890px){.studioNav span{display:none}}
+@media(max-width:410px){#mic{font-size:15px;padding-inline:9px;gap:6px}.studioNav svg{display:none}.studioNav button{font-size:13px;padding-inline:5px}}
 @media(max-width:480px){.categories b{width:100%}.categories button+b{margin-left:0}}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition-duration:.01ms!important}

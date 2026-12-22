@@ -2,7 +2,7 @@
 // adds what only a floating window can do, which is copying the text while you are already back in another app.
 import {wav,rate} from './audio.js?v=4';
 import {STYLES} from './rewrite.js?v=4';
-import * as computer from './computer.js?v=3';
+import * as computer from './computer.js?v=4';
 
 export const supported='documentPictureInPicture' in window;
 // Keeps the app's earlier name, so that nothing already saved is lost.
@@ -11,15 +11,17 @@ const STORE='hushere-dictation';
 const CHOICES={spoken:'Tidied',exact:'Word for word'};
 for(const [style,name] of Object.entries(STYLES))CHOICES[style]??=name;
 // Private details are hidden and the play button works until you say otherwise.
-export const settings={hide:true,keys:true,auto:false,style:'spoken'};
+export const settings={hide:true,keys:false,auto:false,style:'spoken'};
 try{
  const saved=JSON.parse(localStorage.getItem(STORE))||{};
- for(const key of ['hide','keys','auto'])if(typeof saved[key]==='boolean')settings[key]=saved[key];
+ if(typeof saved.hide==='boolean')settings.hide=saved.hide;
+ // Older versions enabled the media shortcut by default, even if nobody selected it.
+ settings.keys=saved.mediaShortcut===true;
  if(CHOICES[saved.style])settings.style=saved.style;
 }catch{}
-function remember(){try{localStorage.setItem(STORE,JSON.stringify(settings))}catch{}}
+function remember(){try{localStorage.setItem(STORE,JSON.stringify({hide:settings.hide,style:settings.style,mediaShortcut:settings.keys}))}catch{}}
 
-let win=null,parts={},actions={},restore,late='',said='';
+let win=null,parts={},actions={},restore,said='';
 // "Take notes" and "Transcribe" choose the style for one recording and leave your own choice alone.
 let once='',talk=false;
 function begin(style=''){
@@ -111,11 +113,14 @@ function sync(){
  const now=root.dataset.phase||'idle',recording=now==='recording';
  if(now!==phase){
   if(recording||now==='asking'&&phase==='idle'){
-   said=late='';
+   said='';
    // The menu names the text on show. For a new recording it goes back to your own choice.
-   if(!root.dataset.command)parts.style.value=once||settings.style;
+   if(!root.dataset.command){
+    parts.style.value=once||settings.style;
+    parts.copy.disabled=true;
+   }
   }
-  if(now==='asking')chime(520,780);
+  if(recording){showOptions(false);chime(520,780)}
   if(phase==='recording'&&now==='working')chime(780,520);
   phase=now;
  }
@@ -125,32 +130,36 @@ function sync(){
  win.document.body.dataset.phase=now;
  win.document.body.classList.toggle('download',needsModel());
  const asking=now==='idle'&&!starting&&!download&&computer.isOn();
- win.document.body.classList.toggle('asking',asking);win.document.body.classList.toggle('pc',computer.isOn());
+ win.document.body.classList.toggle('asking',asking&&talk);win.document.body.classList.toggle('pc',computer.isOn());
  parts.pc.checked=computer.isOn();
+ parts.auto.disabled=page('autoCall').disabled;
+ parts.pcOff.hidden=!computer.isOn();
+ parts.pcOff.textContent=settings.auto?'PC sound · Auto on ×':'PC sound on ×';
+ parts.goLabel.textContent=recording?'Stop':download?'Download':now==='loading'?'Loading…':now==='working'?'Processing…':now==='asking'?'Starting…':button==='Load & record'?'Load & record':'Record';
  parts.go.disabled=busy;parts.cmd.disabled=busy||recording||needsModel();
- parts.go.setAttribute('aria-label',recording?order?'Stop listening':'Stop and copy':download?button:'Start recording');
- parts.say.textContent=asking&&talk?'Someone is talking':said||(recording&&order?'What should I do?':recording?'Listening':now==='working'?'Finishing…':busy?button
-  :download?(resume?'Finish the download first':'Download the model first'):'Press and talk');
+ parts.go.setAttribute('aria-label',recording?order?'Stop listening':'Stop and copy':download?button:parts.goLabel.textContent);
+ parts.say.textContent=asking&&talk?'Someone is talking':said||(recording&&order?'Listening for a command…':recording?'Recording':now==='working'?'Finishing…':busy?button
+  :download?(resume?'Finish the download first':'Download the model first'):button==='Load & record'?'Nano loads before recording':'Ready to record');
  parts.clock.textContent=recording&&!order&&once!=='notes'?page('time').textContent:now==='loading'?page('status').textContent
   :download&&!said?button.split('·').at(-1).trim()+(resume?' left':', only once')+' · then you can record':asking&&talk?'Shall I write it down?':asking&&settings.auto&&!said?'Starts by itself when someone talks':recording&&order?'Such as “copy the tidied one”':recording&&once==='notes'?page('time').textContent+' · for notes':'';
  // A command is about the text that is already there, so that stays.
  if(order);
  else if(recording)parts.out.replaceChildren(...mirror(page('draft')));
- else if(!said)parts.out.textContent=now==='idle'?(page('feedback').hidden||/^Nano is ready/.test(page('status').textContent)?hint(download):page('status').textContent):parts.out.textContent;
+ else if(!said&&parts.copy.disabled)parts.out.textContent=now==='idle'?(page('feedback').hidden||/^Nano is ready/.test(page('status').textContent)?hint(download):page('status').textContent):parts.out.textContent;
  // An answer to a command can take a few lines. The text below it matters more.
  parts.say.classList.toggle('long',said.length>44);
  if(recording&&!order)parts.out.scrollTop=parts.out.scrollHeight;
 }
 const hint=download=>download?'Nano turns your speech into text on this computer. It has to be downloaded before you can record, and then stays in this browser.'
  :computer.isOn()?'Records you and this computer together. Let the others know you are recording.'
- :'Your text is copied when you stop, ready to paste anywhere.';
+ :'Record a message to copy it as text. For a voice command, press Say a command, wait for the tone and ask “What can I say?”';
 function level(){
  if(!isOpen())return;
  const from=page('meter'),to=parts.level,g=to.getContext('2d');
  if(to.width!==to.clientWidth*2){to.width=to.clientWidth*2;to.height=to.clientHeight*2}
  g.clearRect(0,0,to.width,to.height);
  // The page draws the newest sound on the right, so keep the right-hand end.
- if(phase==='recording'&&from.width&&from.height){
+ if(phase==='recording'&&to.width&&to.height&&from.width&&from.height){
   const wide=Math.min(from.width,to.width*from.height/to.height);
   g.drawImage(from,from.width-wide,0,wide,from.height,0,0,to.width,to.height);
  }
@@ -161,18 +170,23 @@ function level(){
 export function progress(message,text){
  if(!isOpen()||phase!=='idle')return;
  said=message;sync();
- if(text!==undefined){parts.out.textContent=text;parts.out.scrollTop=parts.out.scrollHeight}
+ if(text!==undefined){parts.copy.disabled=true;parts.out.textContent=text;parts.out.scrollTop=parts.out.scrollHeight}
 }
 // Voice commands use these to start a recording and to flip a switch here.
 export {begin};
 export const put=copy;
 export function flip(key,on){
- settings[key]=on;remember();
+ settings[key]=on;
+ // Auto-start is consent for the current sound share only.
+ if(key==='auto'){
+  page('autoCall').checked=on;
+  if(on)computer.listenAgain();
+ }else remember();
  if(!isOpen())return;
  parts[key].checked=on;
  if(key==='keys')keys(on);
  // It may be switched on in the middle of a conversation.
- if(key==='auto'){if(on)computer.listenAgain();talk=false;sync()}
+ if(key==='auto'){talk=false;sync()}
 }
 // The computer's sound was switched on or off.
 export function sound(){if(isOpen()){talk=false;sync()}}
@@ -192,13 +206,14 @@ export async function deliver(pieces,note='',style=settings.style,unasked=false)
  // Waiting also lets the window notice first that the recording is over.
  const copied=await(unasked?false:copy(text));
  if(!isOpen())return copied;
- late=copied?'':text;
+
  // You may already be recording the next one. The copy still counts.
  if(phase!=='idle')return copied;
- said=copied?'Copied · paste it anywhere':'Click here to copy it';
+ said=copied?(note.startsWith('Kept as spoken')?'Tidied · copied':CHOICES[style]+' · copied'):unasked?'Transcript ready · not copied':'Not copied · press Copy';
+ parts.copy.disabled=!text;
  sync();
  words(pieces);parts.out.scrollTop=0;
- parts.clock.textContent=note||(pieces.some(piece=>piece.found)?'Click a word to hide or show it':'');
+ parts.clock.textContent=note;
  win.document.body.classList.remove('ready');void win.document.body.offsetWidth;win.document.body.classList.add('ready');
  chime(1040,1560);
  return copied;
@@ -220,13 +235,31 @@ let changedHere=false;
 export async function redraw(pieces,style){
  if(!isOpen()||phase!=='idle')return;
  parts.style.value=style;
- const here=changedHere,top=parts.out.scrollTop,at=win.document.activeElement?.dataset.at;
+ const previous=parts.out.textContent.trim(),here=changedHere,top=parts.out.scrollTop,at=win.document.activeElement?.dataset.at;
  words(pieces);parts.out.scrollTop=top;
  if(at!==undefined)parts.out.querySelector('[data-at="'+CSS.escape(at)+'"]')?.focus({preventScroll:true});
- if(!here)return;
- const text=joined(pieces);
- try{await win.navigator.clipboard.writeText(text);late='';said='Copied · paste it anywhere'}catch{late=text;said='Click here to copy it'}
+ parts.copy.disabled=!joined(pieces);
+ if(!here){
+  if((said.endsWith(' · copied')||said==='Visible text copied')&&previous!==joined(pieces)){said='Edited · press Copy';parts.say.textContent=said}
+  return
+ }
+ await copyVisible();
+}
+async function copyVisible(){
+ const text=parts.out.textContent.trim();
+ if(!text||parts.copy.disabled)return;
+ const ok=await copy(text);
+ if(!isOpen()||parts.out.textContent.trim()!==text)return;
+ said=ok?'Visible text copied':'Could not copy · select the text instead';
  parts.say.textContent=said;
+ parts.clock.textContent='';
+}
+function showOptions(open){
+ parts.options.hidden=!open;
+ parts.settings.setAttribute('aria-expanded',String(open));
+ parts.mainText.hidden=open;
+ parts.toolbar.hidden=open;
+ parts.tip.classList.remove('on');
 }
 function change(go){changedHere=true;try{go()}finally{changedHere=false}}
 // What each control does, shown while you point at it or reach it with the keyboard.
@@ -236,7 +269,7 @@ const TIPS={
  pc:'Also records what this computer plays, such as the other people on a call.',
  auto:'Starts recording when someone talks on this computer, and stops after two minutes without speech. You get the style in the menu. Let the others know you are recording.',
  style:'Switches the text above and copies it. Tidied leaves out the “um”s and what you took back. Word for word keeps them. The others rewrite it.',
- cmd:'Say what you want done, such as “copy the tidied one”, “show the first name” or “make it an email”.',
+ cmd:'Press once, then speak after the tone. Try “copy the tidied one”, “show the first name” or “what can I say?”',
  notes:'Records until you press stop, then writes short notes.',
  transcribe:'Records until you press stop, then gives you all of the text.',
 };
@@ -244,7 +277,7 @@ function tips(){
  for(const [id,text] of Object.entries(TIPS)){
   const control=parts[id],area=control.closest('label')||control;
   let timer;
-  const show=()=>{clearTimeout(timer);timer=setTimeout(()=>{parts.tip.textContent=text;parts.tip.classList.add('on')},350)};
+  const show=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!isOpen()||phase!=='idle'||!parts.options.hidden)return;parts.tip.textContent=text;parts.tip.classList.add('on')},350)};
   const hide=()=>{clearTimeout(timer);parts.tip.classList.remove('on')};
   control.setAttribute('aria-description',text);
   area.addEventListener('pointerenter',show);area.addEventListener('pointerleave',hide);area.addEventListener('pointerdown',hide);
@@ -252,12 +285,23 @@ function tips(){
  }
 }
 
-const LAYOUT=`<main><div class="top"><button id="go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><i></i></button><div class="state"><b id="say" role="status"></b><small id="clock"></small></div><canvas id="level" aria-hidden="true"></canvas><button id="cmd" type="button" aria-label="Say a command"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></button></div>
-<div class="text"><div id="out" dir="auto" tabindex="0" aria-label="Text"></div><div id="tip" aria-hidden="true"></div></div>
+const LAYOUT=`<main><div class="top"><button id="go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><i></i><span id="goLabel">Record</span></button>
+<button id="cmd" type="button" aria-label="Say a command"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg>Say a command</button>
+<button id="settings" type="button" aria-label="Recorder settings" title="Recorder settings" aria-controls="options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg></button></div>
+<div class="state"><b id="say" role="status"></b><small id="clock"></small><canvas id="level" aria-hidden="true"></canvas><button id="pcOff" type="button" aria-label="Stop sharing PC sound" hidden></button></div>
+<div class="text" id="mainText"><div id="out" dir="auto" tabindex="0" aria-label="Text"></div><div id="tip" aria-hidden="true"></div></div>
 <button id="get" type="button" hidden></button>
-<div class="row"><label><input type="checkbox" id="hide"><span>Hide details</span></label><label><input type="checkbox" id="keys"><span>Headphone button</span></label><label id="pcLabel"><input type="checkbox" id="pc"><span>PC sound</span></label></div>
-<div class="row"><select id="style" aria-label="Write it as"></select><span id="ask"><button id="notes" type="button">Take notes</button><button id="transcribe" type="button">Transcribe</button></span></div>
-<div class="row" id="autoRow"><label><input type="checkbox" id="auto"><span>Start by itself when someone talks</span></label></div></main>`;
+<div id="toolbar" class="row">
+<select id="style" aria-label="Transcript format"></select>
+<label><input type="checkbox" id="hide"><span>Hide details</span></label>
+<button id="copy" type="button" aria-label="Copy visible text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H5a2 2 0 0 0-2 2v10h2"/></svg>Copy</button>
+</div>
+<div id="options" class="row" hidden>
+<label id="pcLabel"><input type="checkbox" id="pc"><span>Include PC sound<small>Share a tab or screen with audio for calls.</small></span></label>
+<label id="autoRow"><input type="checkbox" id="auto"><span>Start on speech<small>Record shared audio and your mic when someone speaks.</small></span></label>
+<label><input type="checkbox" id="keys"><span>Headphone shortcut<small>Use the play button to start and stop dictation.</small></span></label>
+</div>
+<span id="ask"><button id="notes" type="button">Take notes</button><button id="transcribe" type="button">Transcribe</button></span></main>`;
 
 export async function open(from){
  if(isOpen())return win.focus();
@@ -266,13 +310,25 @@ export async function open(from){
  const doc=win.document;
  doc.documentElement.lang='en';doc.title='Coho';
  for(const from of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]'))doc.head.append(doc.importNode(from));
- const sheet=doc.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./float.css?v=6',import.meta.url).href;doc.head.append(sheet);
+ const sheet=doc.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./float.css?v=7',import.meta.url).href;doc.head.append(sheet);
  doc.body.innerHTML=LAYOUT;
  parts=Object.fromEntries([...doc.querySelectorAll('[id]')].map(el=>[el.id,el]));
  for(const [value,name] of Object.entries(CHOICES)){const option=doc.createElement('option');option.value=value;option.textContent=name;parts.style.append(option)}
  parts.style.value=settings.style;parts.hide.checked=settings.hide;parts.keys.checked=settings.keys;parts.auto.checked=settings.auto;
  tips();
- parts.style.onchange=()=>{settings.style=parts.style.value;remember();if(!actions.restyle?.(settings.style))actions.styled?.(settings.style)};
+ parts.settings.onclick=()=>showOptions(parts.options.hidden);
+ doc.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!parts.options.hidden){showOptions(false);parts.settings.focus()}
+ });
+ parts.pcOff.onclick=()=>computer.stop();
+ parts.copy.onclick=copyVisible;
+ parts.style.onchange=()=>{
+  settings.style=parts.style.value;remember();
+  if(!actions.restyle?.(settings.style)){
+   actions.styled?.(settings.style);
+   if(!parts.copy.disabled){said=CHOICES[settings.style]+' for the next recording';sync()}
+  }
+ };
  parts.hide.onchange=()=>{settings.hide=parts.hide.checked;remember();change(()=>actions.hide(settings.hide))};
  parts.out.addEventListener('click',e=>{
   const at=e.target.closest('button')?.dataset.at;
@@ -281,15 +337,15 @@ export async function open(from){
  parts.keys.onchange=()=>{settings.keys=parts.keys.checked;remember();keys(settings.keys)};
  parts.auto.onchange=()=>flip('auto',parts.auto.checked);
  parts.pcLabel.hidden=!computer.supported;
- parts.pc.onchange=()=>{parts.pc.checked=computer.isOn();actions.sound()};
+ parts.pc.onchange=()=>{parts.pc.checked=computer.isOn();
+ parts.auto.disabled=page('autoCall').disabled;
+ parts.pcOff.hidden=!computer.isOn();
+ parts.pcOff.textContent=settings.auto?'PC sound · Auto on ×':'PC sound on ×';
+ parts.goLabel.textContent=recording?'Stop':download?'Download':now==='loading'?'Loading…':now==='working'?'Processing…':now==='asking'?'Starting…':button==='Load & record'?'Load & record':'Record';actions.sound()};
  parts.go.onclick=()=>begin();parts.cmd.onclick=()=>actions.command();
  parts.notes.onclick=()=>begin('notes');parts.transcribe.onclick=()=>begin('spoken');
  // Every press or key here is a chance to line up the copies that follow.
  for(const event of ['pointerup','keyup'])doc.addEventListener(event,()=>setTimeout(lineUp));
- doc.addEventListener('click',async e=>{
-  if(!late||e.target.closest('button,label,select'))return;
-  try{await win.navigator.clipboard.writeText(late);late='';said='Copied · paste it anywhere';sync()}catch{}
- });
  doc.addEventListener('paste',async e=>{
   const {parts:list}=restore(e.clipboardData.getData('text/plain')),found=list.filter(part=>part.alias).length;
   e.preventDefault();
@@ -297,14 +353,14 @@ export async function open(from){
   if(!found){said='No placeholders in that text';sync();return}
   const text=list.map(part=>part.text).join('');
   try{await win.navigator.clipboard.writeText(text);said='Names are back · copied'}
-  catch{late=text;said='Click here to copy it'}
-  sync();parts.out.replaceChildren(...marked(list));parts.out.scrollTop=0;
+  catch{said='Not copied · press Copy'}
+  parts.copy.disabled=false;sync();parts.out.replaceChildren(...marked(list));parts.out.scrollTop=0;
  });
  const watch=new MutationObserver(sync);
  watch.observe(root,{attributes:true,attributeFilter:['data-phase']});
  for(const id of ['draft','time','status','micText'])watch.observe(page(id),{childList:true,characterData:true,subtree:true});
- win.addEventListener('pagehide',()=>{watch.disconnect();waiting.length=0;keys(false);win=null;phase=said=late=once='';talk=false;actions.closed?.()});
- phase=root.dataset.phase||'idle';said=late='';
+ win.addEventListener('pagehide',()=>{watch.disconnect();waiting.length=0;keys(false);win=null;phase=said=once='';talk=false;actions.closed?.()});
+ phase=root.dataset.phase||'idle';said='';
  keys(settings.keys);sync();level();actions.styled?.(settings.style);
  return win;
 }

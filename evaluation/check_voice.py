@@ -1,8 +1,8 @@
 """Voice commands in the page and in the floating recorder, in Edge. Stand-ins replace Nano and the microphone.
 
-    python evaluation/check_voice.py [words|rest|float]
+    python evaluation/check_voice.py [words|rest|float|call]
 
-Without a part, all three run at the same time. check_commands.mjs has the phrases themselves. This covers what happens after one is heard. The floating window is a frame
+Without a part, the command checks run together, followed by the call test. check_commands.mjs has the phrases themselves. This covers what happens after one is heard. The floating window is a frame
 in the page here, because a hidden browser has no windows of its own. Screenshots go to scratch/.
 """
 from playwright.sync_api import sync_playwright, expect
@@ -12,7 +12,8 @@ import functools, http.server, re, subprocess, sys, threading
 PARTS = ['words', 'rest', 'float']
 if len(sys.argv) < 2:
     runs = [subprocess.Popen([sys.executable, '-B', __file__, part]) for part in PARTS]
-    raise SystemExit(max([run.wait() for run in runs]))
+    result = max(run.wait() for run in runs)
+    raise SystemExit(result or subprocess.call([sys.executable, '-B', __file__, 'call']))
 part = sys.argv[1]
 
 root = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 64
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(docs)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
@@ -83,12 +85,16 @@ with sync_playwright() as w:
     # Nano counts as downloaded.
     p.evaluate("""async()=>{for(const name of ['encoder_model_q4f16','decoder_model_merged_q4f16','encoder_model_q4','decoder_model_merged_q4'])for(const end of ['.onnx','.onnx_data'])
      await (await caches.open('transformers-cache')).put('https://huggingface.co/onnx-community/cohere-transcribe-2.0-nano-ONNX/resolve/main/onnx/'+name+end,new Response('x'))}""")
+    p.evaluate("localStorage.setItem('hushere-dictation',JSON.stringify({keys:true}))")
     p.reload()
-    expect(l('#micText')).to_have_text('Record my voice', timeout=20000)
+    expect(l('#micText')).to_have_text('Load & record', timeout=20000)
     clean = lambda text: re.sub(r'\s+', ' ', text).strip()
     text = lambda: clean(l('#my-text').inner_text())
     board = lambda: clean(p.evaluate('navigator.clipboard.readText()'))
     idle = lambda: p.wait_for_selector('html[data-phase=idle]:not([data-command])', state='attached', timeout=15000)
+
+    l('#toolsToggle').click()
+    expect(l('#command')).to_be_visible()
 
     def dictate(said, press=lambda: l('#mic').click()):
         p.evaluate('t=>{window.said=t;window.loud=true}', said)
@@ -113,6 +119,52 @@ with sync_playwright() as w:
         return clean(l('#status').inner_text())
 
     HIDDEN = 'Ask [Person A] to call [Person B] on [Number A]. We ship on Tuesday.'
+
+    if part == 'call':
+        # Real audio graph, synthetic PC sound and speech. Sharing alone must not start the microphone.
+        l('#system').click()
+        expect(l('#status')).to_contain_text('still off')
+        expect(l('#sharing')).to_be_hidden()
+        p.evaluate("""() => {
+          window.said='Everybody on the call is ready to discuss the new plan.';
+          const mic=navigator.mediaDevices.getUserMedia;
+          window.micCount=0;
+          navigator.mediaDevices.getUserMedia=async()=>{micCount++;return mic()};
+          navigator.mediaDevices.getDisplayMedia=async()=>{
+            const a=new AudioContext(), osc=a.createOscillator(), to=a.createMediaStreamDestination();
+            await a.resume();osc.connect(to);osc.start();
+            window.pcTrack=to.stream.getAudioTracks()[0];
+            const canvas=document.createElement('canvas');
+            window.videoTrack=canvas.captureStream().getVideoTracks()[0];
+            return new MediaStream([pcTrack,videoTrack]);
+          };
+        }""")
+        l('#system').click()
+        expect(l('#sharing')).to_be_visible()
+        expect(l('#autoCall')).to_be_enabled(timeout=20000)
+        check('video released', p.evaluate('videoTrack.readyState'), 'ended')
+        check('automatic start defaults off', l('#autoCall').is_checked(), False)
+        check('no mic just for sharing', p.evaluate('micCount'), 0)
+        l('#autoCall').check()
+        l('#toolsToggle').click()
+        p.wait_for_selector('html[data-phase=recording]',state='attached',timeout=30000)
+        check('automatic start',p.evaluate('micCount'),1)
+        l('#soundOff').click()
+        idle()
+        expect(l('#sharing')).to_be_hidden()
+        check('stop also releases audio',p.evaluate('pcTrack.readyState'),'ended')
+        check('automatic mode resets',l('#autoCall').is_checked(),False)
+        expect(l('#my-panel')).to_be_visible()
+        # A manual recording continues on the mic after PC sharing ends.
+        l('#toolsToggle').click()
+        l('#system').click()
+        expect(l('#sharing')).to_be_visible()
+        l('#mic').click()
+        p.wait_for_selector('html[data-phase=recording]',state='attached')
+        l('#soundOff').click()
+        expect(l('#micText')).to_contain_text('Stop')
+        l('#cancel').click()
+        idle()
 
     if part == 'words':
         # The model is loaded by the first command, and without a recording there is nothing to copy.
@@ -149,7 +201,7 @@ with sync_playwright() as w:
         say('Tidy it up.')
         check('PC sound, not shared', say('Turn on the PC sound.') not in ('', 'PC sound is on.', 'PC sound is off.'), True)
         p.evaluate("Object.defineProperty(navigator,'userActivation',{value:{isActive:false}})")
-        check('PC sound needs a click', say('Turn on the PC sound.'), 'A browser only lets a click share the computer’s sound. Press Add PC sound.')
+        check('PC sound needs a click', say('Turn on the PC sound.'), 'A browser only lets a click share the computer’s sound. Press Add PC sound under Tools.')
         check('not a command', say('The weather is nice today.').startswith('I heard “The weather is nice today.” and don’t know that one.'), True)
         check('always hide', (say('Always hide Tuesday.'), text()), ('“Tuesday” is on your list now.', HIDDEN.replace('Tuesday', '[Detail A]')))
         p.evaluate('window.mute=true')
@@ -182,6 +234,7 @@ with sync_playwright() as w:
 
     if part == 'float':
         # The same from the floating recorder.
+        # An old default-on headphone preference should not capture the media keys.
         l('#float').click()
         f = p.frame_locator('#floating')
         f.locator('#cmd').wait_for()
@@ -190,7 +243,16 @@ with sync_playwright() as w:
         words = lambda: clean(f.locator('#out').inner_text())
         dictate(FIRST.replace('Tuesday', 'Wednesday'), go)
         F = HIDDEN.replace('Tuesday', 'Wednesday')
-        expect(f.locator('#say')).to_have_text('Copied · paste it anywhere')
+        expect(f.locator('#say')).to_have_text('Tidied · copied')
+        f.locator('#settings').click()
+        expect(f.locator('#keys')).not_to_be_checked()
+        f.locator('#mainText').wait_for(state='hidden')
+        l('#floating').screenshot(path=str(out / 'float-options.png'))
+        f.locator('#settings').press('Escape')
+        expect(f.locator('#out')).to_be_visible()
+        f.locator('#copy').click()
+        expect(f.locator('#say')).to_have_text('Visible text copied')
+        check('copy visible',board(),F)
         check('float text', words(), F)
         check('float show', (order('Show the first one.'), words()), ('Showing Ahmed.', F.replace('[Person A]', 'Ahmed')))
         p.screenshot(path=str(out / 'voice-float.png'), clip={'x': 860, 'y': 914, 'width': 410, 'height': 326})
@@ -206,6 +268,8 @@ with sync_playwright() as w:
         order('Copy the tidied one.')
         order('Show the second name.')
         check('menu, word for word', pick('exact'), (SAID.replace('[Person B]', 'Sara'), True))
+        expect(f.locator('#say')).to_have_text('Word for word · copied')
+        l('#floating').screenshot(path=str(out / 'float-result.png'))
         p.screenshot(path=str(out / 'voice-menu.png'), clip={'x': 860, 'y': 914, 'width': 410, 'height': 326})
         check('menu, tidied', pick('spoken'), (F.replace('[Person B]', 'Sara'), True))
         check('menu, without its model', (pick('email')[0], f.locator('#clock').inner_text(), f.locator('#get').is_visible()),
@@ -214,7 +278,7 @@ with sync_playwright() as w:
         p.evaluate("""async()=>{for(const name of ['model_q4f16','model_q4'])for(const end of ['.onnx','.onnx_data'])
          await (await caches.open('transformers-cache')).put('https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX-OPT/resolve/4799e655597b49210adb5c1ebe5b9d3bd04005a0/onnx/'+name+end,new Response('x'))}""")
         pick('notes')
-        expect(f.locator('#say')).to_have_text('Copied · paste it anywhere', timeout=9000)
+        expect(f.locator('#say')).to_have_text('Notes · copied', timeout=9000)
         check('menu, notes', words(), '- Ask [Person A] to call Sara on [Number A] - We ship on Wednesday')
         # The last choice counts, at once and in the middle of a rewrite.
         for name, pause in [('at once', 0), ('during the rewrite', 350)]:

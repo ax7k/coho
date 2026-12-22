@@ -6,11 +6,11 @@ import {readFile,MINUTES} from './files.js?v=1';
 import * as dictionary from './dictionary.js?v=2';
 import {stored} from './stored.js?v=2';
 import * as rewriting from './rewrite.js?v=4';
-import * as computer from './computer.js?v=3';
+import * as computer from './computer.js?v=4';
 import * as commands from './commands.js?v=4';
 import * as opus from './opus.js?v=3';
 import * as saved from './saved.js?v=3';
-import * as floating from './float.js?v=8';
+import * as floating from './float.js?v=9';
 const $=id=>document.getElementById(id);
 const seconds=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 let worker,voices,session,pending,opened=null,ready=false,serial=0;
@@ -21,6 +21,21 @@ function status(s){
  $('status').textContent=s;
  $('feedback').hidden=!s;
 }
+
+// Open only the requested section. Keep the recorder and its live state in view.
+const sections=[...document.querySelectorAll('.studioNav button')];
+function showSection(active){
+ for(const toggle of sections){
+  toggle.setAttribute('aria-expanded',String(toggle===active));
+  $(toggle.getAttribute('aria-controls')).hidden=toggle!==active;
+ }
+}
+for(const toggle of sections)toggle.onclick=()=>showSection(toggle.getAttribute('aria-expanded')==='true'?null:toggle);
+$('studio').addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||event.defaultPrevented||event.target.matches('select'))return;
+ const active=sections.find(toggle=>toggle.getAttribute('aria-expanded')==='true');
+ if(active){showSection(null);active.focus()}
+});
 
 // Each example has to hold up: the words were said for a reason, and the next audience has no use for them.
 const examples=[
@@ -557,9 +572,13 @@ function state(phase){
  // The backdrop reads this and holds still while the model is busy.
  document.documentElement.dataset.phase=phase;
  $('command').disabled=busy||fetching;
+ $('commandHint').hidden=!fetching;
+ $('autoCall').disabled=!ready;
+ if(!ready&&floating.settings.auto)floating.flip('auto',false);
+ $('shareHint').textContent=ready?'Each recording includes your mic and shared audio. Tell others before recording.':fetching?'Download Nano to enable automatic recording.':phase==='loading'?'Preparing Nano for calls…':'Load Nano to use automatic recording.';
  $('device').disabled=busy;$('mic').disabled=busy&&!recording;$('open').disabled=busy;
- $('micText').textContent=recording?'Stop & process':phase==='working'?'Processing…':phase==='asking'?'Connecting…'
-  :phase==='loading'?(fetching?'Downloading model…':'Loading model…'):!fetching?'Record my voice':(missing<whole()?'Finish download · ':'Download model · ')+Math.min(missing,whole())+' MB';
+ $('micText').textContent=recording?'Stop & process':phase==='working'?'Processing…':phase==='asking'?'Starting microphone…'
+  :phase==='loading'?(fetching?'Downloading model…':'Loading model…'):ready?'Record my voice':!fetching?'Load & record':(missing<whole()?'Finish download · ':'Download model · ')+Math.min(missing,whole())+' MB';
  $('mic').classList.toggle('get',fetching&&(phase==='idle'||phase==='loading'));
  $('mic').classList.toggle('on',recording);
  $('live').hidden=!recording&&phase!=='working';
@@ -596,7 +615,7 @@ async function infer(pcm){
 async function prepare(next,ahead=false){
  const id=++serial,had=!missing;
  state('loading');status(next===command?'Loading Nano, so it can hear your command.':ahead?'Loading Nano, so it is ready when you are.':next?(had?'Loading Nano for your file.':'Downloading Nano to this browser first. Your file is next.')
-  :had?'Loading Nano. The microphone stays off until it is ready.':'Downloading Nano to this browser. Nothing is recorded yet.');
+  :had?'Loading Nano. Recording will start automatically. Wait for the waveform to speak.':'Downloading Nano to this browser. Nothing is recorded yet.');
  try{
   const size=device()?375:548;
   worker=new Worker('stream.js',{type:'module'});
@@ -605,7 +624,10 @@ async function prepare(next,ahead=false){
    if(d.mb!==undefined){
     if(!ready){
      $('progress').value=Math.min(.99,d.mb/size);
-     status(d.mb>=size-5?'Warming up Nano…':(had?'Loading':'Downloading')+' Nano · '+d.mb+' MB of about '+size+' MB');
+     if(d.mb>=size-5){
+      $('micText').textContent='Preparing Nano…';
+      status(had&&!next&&!ahead?'Almost ready. Wait for the waveform to speak.':'Preparing Nano…');
+     }else if(!had)status('Downloading Nano · '+d.mb+' MB of about '+size+' MB');
     }
     return
    }
@@ -617,14 +639,14 @@ async function prepare(next,ahead=false){
   if(id!==serial)return;
   ready=true;missing=0;
   if(next)return next();
-  if(ahead){state('idle');return status('Nano is ready. Press Record my voice to start.')}
-  // A press on Record my voice leads straight to recording. A press on Download model only downloads:
+  if(ahead){state('idle');return status('')}
+  // Load & record goes straight to recording. A press on Download model only downloads:
   // the button then changes to Record my voice and waits. The same if the tab was left meanwhile.
   if(had&&(document.visibilityState==='visible'||elsewhere()))return record();
   state('idle');status('Nano is ready. Press Record my voice to start.');
  }catch{
   if(id!==serial)return;
-  terminate();state('idle');status('Nano could not start. Check your connection or try CPU mode.');look()
+  terminate();state('idle');status('Nano could not start. Check your connection or choose CPU under Tools.');look()
  }
 }
 function release(s){
@@ -657,16 +679,27 @@ async function toggleSound(){
   await computer.start();
   if(document.documentElement.dataset.phase!=='idle')return;
   if(!ready&&!missing)prepare(null,true);
-  else status('The computer’s sound is on. It is recorded together with your microphone.');
+  else status('');
  }catch(e){status(e.message)}
 }
 $('system').onclick=toggleSound;
+$('soundOff').onclick=()=>{computer.stop();$('toolsToggle').focus({preventScroll:true})};
+$('autoCall').onchange=()=>floating.flip('auto',$('autoCall').checked);
+let shareId=0;
 let probing=null;
 computer.tell({
  change(){
   const on=computer.isOn(),s=session;
-  $('system').setAttribute('aria-pressed',on);$('system').textContent=on?'PC sound is on':'Add PC sound';
-  if(s?.node&&!s.finishing){
+  shareId++;
+  $('sharing').hidden=!on;
+  if(!on)floating.flip('auto',false);
+  if(on&&s&&!s.done)s.shared=true;
+  if(!on&&s?.alone&&!s.finishing){
+   if(s.node){s.unasked=true;finish(s)}
+   else{cancel();status('Sharing ended before recording started.')}
+  }
+  $('system').setAttribute('aria-pressed',on);$('system').textContent=on?'Stop PC sound':'Add PC sound';
+  if(s?.node&&!s.finishing&&!s.done){
    s.extra?.disconnect();s.extra=computer.source(s.ctx);s.extra?.connect(s.node);
    status(on?'Recording your microphone and the computer.':'The computer’s sound stopped. Your microphone is still recording.');
   }
@@ -675,15 +708,17 @@ computer.tell({
  // Nano decides whether it is speech: music and noise come back with hardly any words. What it heard is dropped again.
  async talk(heard){
   const idle=()=>document.documentElement.dataset.phase==='idle';
-  if(!floating.isOpen()||!ready||inflight||!idle())return;
+  const current=shareId;
+  const canListen=()=>current===shareId&&computer.isOn()&&(floating.isOpen()||floating.settings.auto)&&ready&&idle();
+  if(!canListen()||inflight||probing)return;
   try{
    probing=infer(heard);
-   if((await probing).length<8||!idle())return;
+   if((await probing).length<8||!canListen())return;
   }catch{return}
   finally{probing=null}
   computer.hush();
   if(!floating.settings.auto)return floating.heard();
-  remote=false;record(true);
+  remote=false;wanted='';record(true);
  },
 });
 $('device').onchange=async()=>{terminate();status('');look()};
@@ -906,7 +941,7 @@ async function carryOut(order){
   case 'switch':{
    const {key,on}=order;
    if(key==='pc'){if(!computer.supported)throw Error('This browser can’t share the computer’s sound.');
-    if(on&&!computer.isOn()&&!navigator.userActivation?.isActive)return 'A browser only lets a click share the computer’s sound. Press '+(floating.isOpen()?'PC sound.':'Add PC sound.');
+    if(on&&!computer.isOn()&&!navigator.userActivation?.isActive)return 'A browser only lets a click share the computer’s sound. Press '+(floating.isOpen()?'PC sound.':'Add PC sound under Tools.');
     if(computer.isOn()!==on)await toggleSound();
     return computer.isOn()?'PC sound is on.':on?$('status').textContent:'PC sound is off.';
    }
@@ -958,12 +993,18 @@ addEventListener('drop',e=>{
 
 // Recordings saved in this browser, newest first.
 $('keep').value=saved.settings.audio?'audio':'text';$('keep').onchange=()=>saved.set({audio:$('keep').value==='audio'});
-$('savedOn').checked=saved.settings.save;$('savedOn').onchange=()=>saved.set({save:$('savedOn').checked});
+let storageBlocked=false;
+function storageStatus(){
+ $('storageStatus').textContent=storageBlocked?'Browser storage unavailable':$('savedOn').checked?'Autosaved in this browser':'Autosave off · Private to this browser';
+}
+$('savedOn').checked=saved.settings.save;
+$('savedOn').onchange=()=>{saved.set({save:$('savedOn').checked});storageStatus()};
+storageStatus();
 async function library(){
  let all=[];
- try{all=await saved.list()}catch{$('savedNote').textContent='This browser blocks storage, so nothing is saved';return all}
+ try{all=await saved.list()}catch{storageBlocked=true;storageStatus();$('savedNote').textContent='This browser blocks storage, so nothing is saved';return all}
  const size=all.reduce((sum,item)=>sum+item.size,0),megabytes=n=>(Math.max(1e5,n)/1e6).toFixed(n<1e7?1:0)+' MB';
- $('savedNote').textContent=all.length?plural(all.length,'recording')+(size?' · '+megabytes(size):''):'Nothing here yet';
+ $('savedNote').textContent=all.length?plural(all.length,'recording')+(size?' · '+megabytes(size):''):'Your saved recordings will appear here.';
  $('savedClear').hidden=!all.length;
  $('savedList').replaceChildren(...all.map(item=>{
   const row=document.createElement('li'),about=document.createElement('div'),name=document.createElement('b'),more=document.createElement('small');
@@ -1106,7 +1147,7 @@ async function partial(s){
   s.words=s.words.filter(c=>(c.timestamp[0]+c.timestamp[1])/2<split).concat(next);
   display(s.words);
   // "Coho, stop" ends the recording. The words themselves are left out at the end.
-  if(commands.stopping(s.words.slice(-6).map(c=>c.text)))finish(s);
+  if(!s.shared&&commands.stopping(s.words.slice(-6).map(c=>c.text)))finish(s);
  }catch{
   if(session===s&&!s.finishing)status('Live preview interrupted. Stop to retry with the full recording.');
  }finally{s.preview=null}
@@ -1168,12 +1209,13 @@ async function record(alone=false){
   stream.getAudioTracks()[0].onended=()=>finish(s);
   if(alone){for(const block of computer.lead())add(block);s.heard=s.used/rate}
   s.input.connect(s.node).connect(ctx.destination);
-  s.extra=computer.source(ctx);s.extra?.connect(s.node);
+  s.extra=computer.source(ctx);s.extra?.connect(s.node);s.shared=!!s.extra;
   clearLive();$('time').textContent='0:00';$('draft').textContent='Listening…';
-  state('recording');status(alone?'Someone was talking, so this started by itself. Let them know you are recording.':'Details are redacted as you speak. The audio is cut to match when you stop.');
+  state('recording');status(alone?'Someone was talking, so this started by itself. Let them know you are recording.':'Listening now. Review the highlighted details when you stop.');
   if(!elsewhere())$('studio').scrollIntoView({block:'center'});
  }catch(e){
   if(id!==serial)return;
+  if(alone)floating.flip('auto',false);
   release(session);state('idle');
   status(e.name==='NotAllowedError'?'Microphone access is blocked. Allow it in site settings and try again.':'Could not start the microphone. Check your input device and browser settings.')
  }
@@ -1190,7 +1232,7 @@ function finish(s){
 const stopped=s=>collected(s).catch(()=>{
  if(s.id!==serial)return;
  release(s);keeping=null;clearLive();state('idle');library();
- status('Something went wrong after you stopped. What was saved is under Saved recordings.');
+ status('Something went wrong after you stopped. What was saved is under Recordings.');
 });
 async function collected(s){
  if(session!==s||s.collected)return;
@@ -1209,7 +1251,7 @@ async function collected(s){
   const base=Math.max(0,s.settled-rate),tail=range(s,base,s.used);
   pending={pcm:null,length:s.used,part:(a,b)=>tail.slice(a-base,b-base),words:s.final,from:s.settled,kept:sound?{sound,peaks:Float32Array.from(s.peaks)}:null};
  }else pending=allOf(range(s,0,s.used));
- s.blocks=[];pending.next=s.next;pending.unasked=s.unasked;
+ s.blocks=[];pending.next=s.next;pending.unasked=s.unasked;pending.shared=s.shared;
  finalize(pending,s.final,s.settled)
 }
 // What the final check reads from: all of the audio, or the end of a long recording and the words before it.
@@ -1245,14 +1287,14 @@ async function finalize(take,settled=take.words,from=take.from){
    }
    a=b;$('progress').value=b/take.length;
   }
-  const over=commands.stopping(words.slice(-6).map(c=>c.text));
+  const over=!take.shared&&commands.stopping(words.slice(-6).map(c=>c.text));
   if(over){
    words.length-=over;
    if(take.pcm&&words.length)take.pcm=take.pcm.slice(0,Math.min(take.pcm.length,Math.round((words.at(-1).timestamp[1]+.3)*rate)));
   }
   // "Coho, copy that" is meant for Coho and not for the page.
   // Somebody can have a name like it, so words to hide or show also have to be in the last recording. Nothing you dictate is lost.
-  const spoken=words.map(c=>c.text).join(' '),order=!opened&&words.length<=16&&commands.called(spoken)&&commands.read(spoken);
+  const spoken=words.map(c=>c.text).join(' '),order=!opened&&!take.shared&&words.length<=16&&commands.called(spoken)&&commands.read(spoken);
   if(over&&!words.length){
    keeping?.drop().then(library,()=>{});keeping=pending=null;
    clearLive();state('idle');return status('Nothing was said before that.');
@@ -1301,8 +1343,8 @@ async function init(){
  await look();
  const lost=(await library()).filter(item=>!item.done);
  if(lost.length&&document.documentElement.dataset.phase==='idle'){
-  $('saved').open=true;
-  status('A recording was cut off before it finished. What you said is under Saved recordings.');
+  showSection($('savedToggle'));
+  status('A recording was cut off before it finished. What you said is under Recordings.');
  }
 }
 let chosen;

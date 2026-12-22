@@ -182,11 +182,11 @@ with sync_playwright() as w:
         sys.exit()
 
     # 2. The button names what a press will do. Without the model in this browser it says Download model,
-    #    and that press only downloads. With the model stored, Record my voice loads it and starts recording.
+    #    and that press only downloads. With the model stored, Load & record loads it and starts recording.
     #    Either way the mic stays off while the model loads.
     expect(l('#mic')).to_be_enabled(timeout=30000)
     first = l('#micText').inner_text()
-    assert first.startswith('Download model') or first == 'Record my voice', first
+    assert first.startswith('Download model') or first == 'Load & record', first
     began = time.time()
     l('#mic').click()
     p.wait_for_timeout(300)

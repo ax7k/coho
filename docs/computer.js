@@ -41,7 +41,8 @@ const BLOCKS=Math.round(8*rate/2048),KEPT=Math.round(14*rate/2048),LOUD=.012,RES
 let ears=null,told=false,recent=[],wait=0;
 // One offer for each conversation. The next one has to follow 45 seconds of quiet.
 export const hush=()=>{told=true};
-export const listenAgain=()=>{told=false;wait=0};
+// Starting an automatic session must never include the seconds before opt-in.
+export const listenAgain=()=>{told=false;wait=0;recent=[]};
 // Noticing speech takes a few seconds. A recording that starts by itself begins with what was said in them.
 export function lead(){
  const first=recent.findIndex(b=>b.loud);
