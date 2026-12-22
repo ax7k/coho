@@ -57,6 +57,21 @@ with sync_playwright() as w:
     expect(l('#open')).to_be_enabled(timeout=20000)
     text = lambda: re.sub(r'\s+', ' ', l('#my-text').inner_text()).strip()
 
+    # The button offers a recording only when all of the model is here. The small files of a download arrive first.
+    gpu = l('#device').input_value() == 'gpu'
+    kind, whole, rest = ('q4f16', 405, 113) if gpu else ('q4', 580, 156)
+    keep = """([names])=>caches.open('transformers-cache').then(k=>Promise.all(names.map(name=>k.put('https://huggingface.co/onnx-community/cohere-transcribe-2.0-nano-ONNX/resolve/x/onnx/'+name,new Response('x')))))"""
+    expect(l('#micText')).to_have_text(f'Download model · {whole} MB')
+    for names, says in [([f'encoder_model_{kind}.onnx', f'decoder_model_merged_{kind}.onnx'], f'Download model · {whole} MB'),
+                        ([f'encoder_model_{kind}.onnx_data'], f'Finish download · {rest} MB'), ([f'decoder_model_merged_{kind}.onnx_data'], 'Record my voice')]:
+        p.evaluate(keep, [names])
+        p.reload()
+        expect(l('#open')).to_be_enabled(timeout=20000)
+        expect(l('#micText')).to_have_text(says)
+    p.evaluate("caches.delete('transformers-cache')")
+    p.reload()
+    expect(l('#micText')).to_have_text(f'Download model · {whole} MB', timeout=20000)
+
     # Your words, before anything is opened.
     l('#dictionary summary').click()
     l('#spellings').fill('Zorvane')
@@ -95,7 +110,7 @@ with sync_playwright() as w:
     with p.expect_download() as d:
         l('#my-subtitles').click()
     srt = Path(d.value.path()).read_text('utf8')
-    assert d.value.suggested_filename == 'hushere-subtitles.srt'
+    assert d.value.suggested_filename == 'coho-subtitles.srt'
     assert '[Person A]' in srt and 'Omar' not in srt and 'Um' not in srt and '4567' not in srt, srt
     last = re.findall(r'--> (\d+):(\d+):(\d+),(\d+)', srt)[-1]
     length = p.evaluate("document.querySelector('#my-sound').duration")

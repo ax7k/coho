@@ -2,10 +2,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 import hashlib,sys,json
-from check_hush_ui import download
+from check_coho_ui import download
 ROOT=Path(__file__).resolve().parents[1]
 
-def check_hush(page,out,fmt):
+def check_coho(page,out,fmt):
     p=page.locator
     page.goto("http://127.0.0.1:18748/")
     p("#loadSample" if fmt=="wav" else "#loadVideoSample").click()
@@ -14,7 +14,7 @@ def check_hush(page,out,fmt):
     p("#editFileOpen").click()
     edit=download(page,"#saveEdits")
     data=json.loads(edit.read_text("utf8"))
-    source=ROOT/("Hushere/v8/web/sample."+fmt)
+    source=ROOT/("Coho/v8/web/sample."+fmt)
     original=source.read_bytes()
     assert set(data)=={"format","edits","seconds","sha256"}
     assert data["sha256"]==hashlib.sha256(original).hexdigest()
@@ -35,7 +35,7 @@ def check_hush(page,out,fmt):
         upload(obj)
         expect(p("#editsStatus")).to_contain_text(msg)
         assert p("#applyEdits").is_hidden()
-    p("#pickEdits").set_input_files(dict(name="Hushere-edits.json",mimeType="application/json",buffer=edit.read_bytes()))
+    p("#pickEdits").set_input_files(dict(name="Coho-edits.json",mimeType="application/json",buffer=edit.read_bytes()))
     p("#applyEdits").wait_for()
     assert p("#editPreview li").count()==3
     p("#editFileDialog").screenshot(path=out/("edit-"+fmt+".png"))
@@ -73,7 +73,7 @@ if __name__=="__main__":
             errors=[]
             p.on("pageerror",lambda e:errors.append(str(e)))
             try:
-                check_hush(p,out,name)
+                check_coho(p,out,name)
                 
                 assert not errors, errors
             except Exception:

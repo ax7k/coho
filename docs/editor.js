@@ -124,7 +124,7 @@ $('all').onclick=()=>{for(const g of groups)if(g.suggested)g.hidden=true;refresh
 $('clear').onclick=()=>{for(const g of groups)g.hidden=false;refresh()};
 $('mode').onchange=refresh;
 $('save').onclick=()=>{
- const link=document.createElement('a');link.download='hushere-protected.wav';
+ const link=document.createElement('a');link.download='coho-protected.wav';
  link.href=URL.createObjectURL(wav(protectedAudio.pcm));link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 };

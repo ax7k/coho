@@ -1,7 +1,7 @@
 // A project contains mute geometry only. It grants no verification status.
-const FORMAT = "hushere-edits-v1";
-// Edit files saved before the rename carry the earlier format name and still reopen.
-const FORMATS = [FORMAT, "hushcut-edits-v1"];
+const FORMAT = "coho-edits-v1";
+// Edit files saved before the rename carry an earlier format name and still reopen.
+const FORMATS = [FORMAT, "hushere-edits-v1", "hushcut-edits-v1"];
 const MAX = 3000;
 const digests = new WeakMap();
 
@@ -48,7 +48,7 @@ export async function loadEdits(track, file) {
   try { data = JSON.parse(await file.text()); } catch { throw new Error("This file is not readable JSON."); }
   if (!FORMATS.includes(data?.format) || typeof data.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(data.sha256) ||
       !Number.isFinite(data.seconds))
-    throw new Error("Choose a Hushere edits file. Export receipts cannot restore edits.");
+    throw new Error("Choose a Coho edits file. Export receipts cannot restore edits.");
   const rows = checkedRows(data.edits, track.buffer.duration);
   if (Math.abs(track.buffer.duration - data.seconds) > .001 || (await fingerprint(track.original)) !== data.sha256)
     throw new Error("This edit file belongs to a different recording. Open the exact original file.");

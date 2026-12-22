@@ -1,5 +1,5 @@
 {
-  "schema": "hushere.redaction-receipt",
+  "schema": "coho.redaction-receipt",
   "version": 1,
   "export": {
     "format": "mp4",

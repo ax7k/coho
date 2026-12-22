@@ -1,12 +1,12 @@
-// Presses Hushere's own button from anywhere and types the result where the cursor is. It never sees audio.
-const HOME='https://ax7k.github.io/hushere/';
+// Presses Coho's own button from anywhere and types the result where the cursor is. It never sees audio.
+const HOME='https://ax7k.github.io/coho/';
 const badge=(text,color='#5530c9')=>{chrome.action.setBadgeText({text});chrome.action.setBadgeBackgroundColor({color})};
 
-// Asks every tab. Only a Hushere page has the script that answers.
+// Asks every tab. Only a Coho page has the script that answers.
 async function findPage(){
  for(const tab of await chrome.tabs.query({})){
   const answer=await chrome.tabs.sendMessage(tab.id,{ask:'here?'}).catch(()=>null);
-  if(answer?.hushere)return {tab,...answer};
+  if(answer?.coho)return {tab,...answer};
  }
 }
 const inUse=tabId=>chrome.scripting.executeScript({target:{tabId},func:()=>document.hasFocus()}).then(([frame])=>!!frame.result,()=>false);

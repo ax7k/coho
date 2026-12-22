@@ -3,7 +3,7 @@
 Run from anywhere with Python Playwright and Edge installed:
 
     python evaluation/check_microphone.py            local docs folder
-    python evaluation/check_microphone.py live       https://ax7k.github.io/hushere/
+    python evaluation/check_microphone.py live       https://ax7k.github.io/coho/
     python evaluation/check_microphone.py profile=<folder> port=18996   reuse a browser profile that already cached Nano
 
 The browser keeps the model per address, so reusing it takes the same port as well as the same profile.
@@ -30,7 +30,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 port = int(next((a.split('=', 1)[1] for a in sys.argv if a.startswith('port=')), 0))
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=str(docs)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-url = 'https://ax7k.github.io/hushere/' if 'live' in sys.argv else f'http://127.0.0.1:{srv.server_port}/'
+url = 'https://ax7k.github.io/coho/' if 'live' in sys.argv else f'http://127.0.0.1:{srv.server_port}/'
 fake = (docs / 'prompt.wav').resolve()
 with sync_playwright() as w:
     c = w.chromium.launch_persistent_context(
@@ -52,8 +52,8 @@ with sync_playwright() as w:
 
     # 1. The example sits above the recorder and starts untouched.
     expect(l('#panel')).to_be_visible(timeout=20000)
-    expect(l('header a')).to_have_attribute('href', 'https://github.com/ax7k/hushere')
-    expect(l('footer a')).to_have_attribute('href', 'https://github.com/ax7k/hushere#run-the-desktop-editor')
+    expect(l('header a')).to_have_attribute('href', 'https://github.com/ax7k/coho')
+    expect(l('footer a')).to_have_attribute('href', 'https://github.com/ax7k/coho#run-the-desktop-editor')
     assert p.evaluate("document.querySelector('#panel').getBoundingClientRect().top < document.querySelector('#studio').getBoundingClientRect().top")
     assert l('#mode').input_value() == 'tone'
     assert l('#examples button').all_text_contents() == ['Training call', 'AI prompt', 'Podcast clip']

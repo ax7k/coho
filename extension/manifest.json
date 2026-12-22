@@ -1,9 +1,9 @@
 {
  "manifest_version": 3,
- "name": "Hushere shortcut",
+ "name": "Coho shortcut",
  "version": "1.0",
  "minimum_chrome_version": "116",
- "description": "Start and stop Hushere from any tab or app, and have the text typed where your cursor was.",
+ "description": "Start and stop Coho from any tab or app, and have the text typed where your cursor was.",
  "permissions": [
   "activeTab",
   "scripting",
@@ -14,7 +14,7 @@
   "service_worker": "background.js"
  },
  "action": {
-  "default_title": "Start or stop Hushere"
+  "default_title": "Start or stop Coho"
  },
  "commands": {
   "toggle": {
@@ -28,7 +28,7 @@
  "content_scripts": [
   {
    "matches": [
-    "https://ax7k.github.io/hushere/*",
+    "https://ax7k.github.io/coho/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
    ],

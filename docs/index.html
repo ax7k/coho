@@ -4,16 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; media-src blob: 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
-<title>Hushere · Private audio redaction</title>
+<title>Coho · Private audio redaction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&amp;display=swap">
-<link rel="stylesheet" href="record.css?v=18">
+<link rel="stylesheet" href="record.css?v=20">
 <link rel="icon" href="mark.svg?v=5">
-<header><div><strong><svg class="mark" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ink" x2=".8" y2="1"><stop stop-color="#8355ff"/><stop offset="1" stop-color="#4021aa"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#ink)"/><g fill="none" stroke="white" stroke-width="4.5" stroke-linecap="round"><path d="M9 21v6"/><path d="M16.5 11v26"/><path d="M24 20v8" stroke="#7ff9cf" stroke-width="5"/><path d="M31.5 14v20"/><path d="M39 21v6"/></g></svg>hushere<span>.</span></strong><a href="https://github.com/ax7k/hushere">View source ↗</a></div></header>
+<header><div><strong><svg class="mark" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ink" x2=".8" y2="1"><stop stop-color="#8355ff"/><stop offset="1" stop-color="#4021aa"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#ink)"/><g fill="none" stroke="white" stroke-width="4.5" stroke-linecap="round"><path d="M9 21v6"/><path d="M16.5 11v26"/><path d="M24 20v8" stroke="#7ff9cf" stroke-width="5"/><path d="M31.5 14v20"/><path d="M39 21v6"/></g></svg>coho<span>.</span></strong><a href="https://github.com/ax7k/coho">View source ↗</a></div></header>
 <main>
 <div class="intro"><a class="credit" href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano" target="_blank" rel="noopener noreferrer">Made with <b>Cohere Transcribe 2 Nano</b><span>450M</span></a><h1>Share the recording. <span>Leave the private details out.</span></h1>
-<p>Hushere takes out the parts of a recording you don’t want to share and puts a beep, a spoken alias or silence in their place. You get a clean recording and a transcript to match.</p></div>
+<p>Coho takes out the parts of a recording you don’t want to share and puts a beep, a spoken alias or silence in their place. You get a clean recording and a transcript to match.</p></div>
 <div id="examples" class="examples" role="group" aria-label="Example recordings"><span>Examples</span></div>
 <section id="panel" hidden>
 <div class="bar title"><h2 id="title"></h2><div class="actions"><small id="origin">Fictional example</small><button id="discard" hidden>Discard recording</button></div></div>
@@ -27,18 +27,18 @@
 </div>
 <div class="bar tools"><label>Replace with <select id="mode"><option value="tone" selected>Beep</option><option value="voice">Spoken aliases</option><option value="silence">Silence</option></select></label>
 <div class="actions"><button id="clear" hidden>Restore all</button><button id="all" class="primary">Process audio</button></div></div>
-<div id="prompt" class="card step" hidden><div class="bar"><div><h3 id="promptTitle">Redacted text</h3><small id="promptNote"></small></div><div class="write"><button id="getStyle" class="get" hidden></button><select id="style" aria-label="Write it as" hidden><option value="spoken" selected>As spoken</option><option value="polished">Polished</option><option value="email">Email</option><option value="message">Message</option><option value="notes">Notes</option></select><button id="copy">Copy text</button></div></div><p id="text" dir="auto"></p></div>
+<div id="prompt" class="card step" hidden><div class="bar"><div><h3 id="promptTitle">Redacted text</h3><small id="promptNote"></small></div><div class="write"><button id="getStyle" class="get" hidden></button><select id="style" aria-label="Write it as" hidden><option value="spoken" selected>Tidied</option><option value="exact">Word for word</option><option value="polished">Polished</option><option value="email">Email</option><option value="message">Message</option><option value="notes">Notes</option></select><button id="copy">Copy text</button><button id="download" hidden>Text file ↓</button></div></div><p id="text" dir="auto"></p></div>
 <div id="back" class="card step" hidden><div class="bar"><div><h3>Put the real names back</h3><small id="backNote" role="status"></small></div><button id="backCopy" hidden>Copy with real names</button></div>
 <textarea id="reply" rows="2" dir="auto" spellcheck="false" placeholder="Hi [Person A], thanks for your message…" aria-label="A reply that uses the placeholders"></textarea><p id="restored" dir="auto" hidden></p></div>
-<div class="bar foot"><button id="subtitles" hidden>Subtitles ↓</button><button id="save" class="primary save" hidden>Download WAV ↓</button></div>
+<div class="bar foot"><button id="original" title="Small file with nothing cut from it" hidden>Original audio ↓</button><button id="subtitles" hidden>Subtitles ↓</button><button id="small" title="The processed audio in a small file" hidden>Small file ↓</button><button id="save" class="primary save" hidden>Download WAV ↓</button></div>
 </section>
 <section id="studio">
 <div class="bar">
 <div><h1>Try it yourself</h1>
-<p>Say something with a made-up name or number in it. The transcript appears as you speak. “Um”s, repeats and “no wait, at five” are tidied, and you review it all when you stop. You can also drop in a recording or video. It all stays in this tab.</p></div>
+<p>Say something with a made-up name or number in it. The transcript appears as you speak. “Um”s, repeats and “no wait, at five” are tidied, and you review it all when you stop. You can also drop in a recording or video. It all stays in this browser.</p></div>
 <div class="record">
 <button id="mic" disabled><svg class="voice" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg><svg class="fetch" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg><b id="micText">Getting ready…</b></button>
-<div class="ways"><button id="float">Float over other apps</button><button id="open" disabled>Open a file</button><input id="file" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.flac,.aac,.mp4,.mov,.webm,.mkv" hidden></div>
+<div class="ways"><button id="float">Float over other apps</button><button id="open" disabled>Open a file</button><button id="system" aria-pressed="false" title="Also record what this computer plays, such as the other people on a call" hidden>Add PC sound</button><button id="command" title="Say what you want done, such as “copy the tidied one” or “show the first name”" disabled>Say a command</button><input id="file" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.flac,.aac,.mp4,.mov,.webm,.mkv" hidden></div>
 </div></div>
 <div id="live" hidden>
 <div class="bar"><b>Live transcript</b><small id="time">0:00</small></div>
@@ -46,12 +46,16 @@
 <canvas id="meter" aria-label="Live microphone waveform"></canvas>
 </div>
 <details id="dictionary"><summary><b>Your words</b> <small id="dictionaryNote"></small></summary>
-<div class="lists"><label>Always spell these right<textarea id="spellings" rows="4" spellcheck="false" placeholder="Priya Nair&#10;Hushere = hush here"></textarea></label>
+<div class="lists"><label>Always spell these right<textarea id="spellings" rows="4" spellcheck="false" placeholder="Priya Nair&#10;Nginx = engine x"></textarea></label>
 <label>Always hide these<textarea id="hides" rows="4" spellcheck="false" placeholder="Project Falcon&#10;the blue door"></textarea></label></div>
 <p>One per line. After “=” you can add what a name gets heard as. <span id="dictionaryKept" role="status">Kept in this browser only.</span></p></details>
-<div class="bar engine"><div>Cohere Transcribe 2 Nano <span>· 450M</span></div><label>Model download <select id="device" aria-label="Inference device"><option value="gpu">WebGPU · ~405 MB</option><option value="cpu">CPU · ~580 MB</option></select></label></div>
-<div class="bar" id="feedback" hidden><div><p role="status" id="status"></p><progress id="progress" hidden></progress></div><button id="retry" hidden>Retry transcription</button><button id="cancel" hidden>Cancel</button></div>
+<details id="saved"><summary><b>Saved recordings</b> <small id="savedNote"></small></summary>
+<ul id="savedList"></ul>
+<p>Saved while you talk, so a crash or a closed tab doesn’t lose it. The words are kept as you said them, private details included, in this browser only and until you delete them. <button id="savedClear" hidden>Delete all</button></p>
+<label class="check"><input type="checkbox" id="savedOn"> Save recordings as I talk</label></details>
+<div class="bar engine"><div>Cohere Transcribe 2 Nano <span>· 450M</span></div><label>Keep <select id="keep" aria-label="What to keep of a recording"><option value="audio">Text and audio</option><option value="text">Text only</option></select></label><label>Model download <select id="device" aria-label="Inference device"><option value="gpu">WebGPU · ~405 MB</option><option value="cpu">CPU · ~580 MB</option></select></label></div>
+<div class="bar" id="feedback" hidden><div><p role="status" id="status"></p><progress id="progress" hidden></progress></div><button id="retry" hidden>Retry transcription</button><button id="again" hidden>Start a new recording</button><button id="cancel" hidden>Cancel</button></div>
 </section>
 <div id="review"></div>
-<footer>Listen and read before sharing. Detection can miss words. Only silence preserves timing.<br>Fictional examples voiced with Kokoro and Phonon · <a href="https://github.com/ax7k/hushere#run-the-desktop-editor">Desktop editor</a></footer>
-</main><script type="module" src="record.js?v=19"></script><script type="module" src="backdrop.js?v=14"></script></html>
+<footer>Listen and read before sharing. Detection can miss words. Only silence preserves timing.<br>Fictional examples voiced with Kokoro and Phonon · <a href="https://github.com/ax7k/coho#run-the-desktop-editor">Desktop editor</a></footer>
+</main><script type="module" src="record.js?v=29"></script><script type="module" src="backdrop.js?v=14"></script></html>

@@ -1,6 +1,6 @@
-# Hushere
+# Coho
 
-Hushere mutes speech in audio files up to 15 minutes long and H.264/AAC MP4 recordings up to three minutes long. Double-click `Run.cmd` to open this version with the local transcription engine. Use **Try sample** or **Try video** to work through an example.
+Coho mutes speech in audio files up to 15 minutes long and H.264/AAC MP4 recordings up to three minutes long. Double-click `Run.cmd` to open this version with the local transcription engine. Use **Try sample** or **Try video** to work through an example.
 
 ## Reopen saved edits
 
@@ -16,15 +16,15 @@ The page embeds the exported media, filtered captions and mute timings. Anyone w
 
 ## Verify someone else’s export
 
-Choose **Verify export**. Pick a WAV or MP4 and its matching JSON receipt from **Examples/sample-wav** or **Examples/sample-mp4**. Hushere checks the file size and SHA-256 fingerprint, validates the time ranges, then checks every listed audio interval. An MP4 also needs a single AAC audio stream and one H.264 picture stream.
+Choose **Verify export**. Pick a WAV or MP4 and its matching JSON receipt from **Examples/sample-wav** or **Examples/sample-mp4**. Coho checks the file size and SHA-256 fingerprint, validates the time ranges, then checks every listed audio interval. An MP4 also needs a single AAC audio stream and one H.264 picture stream.
 
 Open **Verify offline.html** directly in Edge to check WAV files and compare WAV or MP4 fingerprints without a model, server or network connection. Its MP4 result explicitly covers only the file fingerprint. Use the full app for decoded AAC checks. A receipt needs a trusted source. These checks cannot establish who created it or whether any other words or visual details should have been removed.
 
 ## Longer recordings and captions
 
-Hushere splits long files near quieter moments, adds context on both sides, and combines the timed words. A failed section is marked with its time range. **Retry missing** reuses the successful sections. Listen across section boundaries to catch dropped or repeated words. The browser needs enough memory for the decoded audio. Input is limited to 192 MiB and decoded audio to 360 MiB.
+Coho splits long files near quieter moments, adds context on both sides, and combines the timed words. A failed section is marked with its time range. **Retry missing** reuses the successful sections. Listen across section boundaries to catch dropped or repeated words. The browser needs enough memory for the decoded audio. Input is limited to 192 MiB and decoded audio to 360 MiB.
 
-After a successful media export, **Review captions** shows a WebVTT preview when the original transcript is fully timed and some caption text remains. Hushere removes every timed word that touches a muted span or its 80 ms margin. Untimed engine text never enters the captions. Verify what remains before sharing. Captions and receipts are separate downloads. Changing a mute clears both.
+After a successful media export, **Review captions** shows a WebVTT preview when the original transcript is fully timed and some caption text remains. Coho removes every timed word that touches a muted span or its 80 ms margin. Untimed engine text never enters the captions. Verify what remains before sharing. Captions and receipts are separate downloads. Changing a mute clears both.
 
 ## Redact a recording
 

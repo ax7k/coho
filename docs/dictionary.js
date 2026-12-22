@@ -1,6 +1,7 @@
 // Your own words: names to always spell right, and words to always hide. Both lists stay in this browser.
-import {commonWord,normalizeDigits} from './details.js?v=3';
+import {commonWord,normalizeDigits} from './details.js?v=4';
 
+// Keeps the app's earlier name, so that nothing already saved is lost.
 const STORE='hushere-dictionary',LONGEST=60,MOST=200;
 const letters=text=>normalizeDigits(text).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const core=word=>word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
@@ -22,7 +23,7 @@ function distance(a,b){
  return row[b.length];
 }
 
-// One entry a line. "Hushere = hush here, hasher" also lists what it gets heard as.
+// One entry a line. "Nginx = engine x, engine ex" also lists what it gets heard as.
 export function readSpellings(value){
  const entries=new Map();
  for(const line of value.split(/\r?\n/)){
@@ -42,9 +43,11 @@ function same(entry,within){
  // "Teams" the product would otherwise put a capital on every team.
  if(heard===entry.key)return !(one&&commonWord(entry.key));
  if(Math.abs(within.length-entry.count)>2)return false;
+ // Fuzzy matching must not swallow "or" in "or Skyforge" when the exact name follows it.
+ if(!one&&letters(within.slice(1).join(''))===entry.key)return false;
  if(entry.key.length<5||Math.abs(heard.length-entry.key.length)>2)return false;
  const sound=fold(within.join('')),off=distance(sound,entry.sound),ordinary=within.every(word=>commonWord(word.toLowerCase()));
- // An ordinary word is what was said. Two ordinary words can be one name split in half: "hush here".
+ // An ordinary word is what was said. Two ordinary words can be one name split in half: "data bricks".
  if(ordinary)return !one&&within.length!==entry.count&&off===0;
  return off<=(entry.key.length>=8?2:entry.key.length>=6||one&&off===0?1:0)&&distance(heard,entry.key)<=Math.ceil(entry.key.length*.4);
 }

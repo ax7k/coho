@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Hushere · Verify an export</title><style>body{background:#f7f5fb;font:15px "Segoe UI",sans-serif;color:#262036;margin:0;padding:4vh 14px}
+<title>Coho · Verify an export</title><style>body{background:#f7f5fb;font:15px "Segoe UI",sans-serif;color:#262036;margin:0;padding:4vh 14px}
 main{margin:auto;max-width:585px;border:1px solid #ded8ee;background:white;border-radius:18px;overflow:hidden}header{padding:20px 20px 16px;border-bottom:1px solid #eee9f9}
 h1{margin:5px 0;font-size:29px;letter-spacing:-1px}header b{color:#5635c3}header p{margin:0;color:#5a5265}
 .button{font:600 14px "Segoe UI",sans-serif;border:1px solid #dad2ea;padding:10px 16px;border-radius:8px;background:white;cursor:pointer}
@@ -22,11 +22,11 @@ h1{margin:5px 0;font-size:29px;letter-spacing:-1px}header b{color:#5635c3}header
 #verifyReport dd:last-child{font:13px/1.4 Consolas,monospace}
 #verifyForm small{display:block;font-size:13px;color:#61576e}
 @media(max-width:580px){#verifyForm{padding:14px}.page-actions #verifyOpen{order:3}.page-actions{flex-wrap:wrap}}
-</style><main><header><b>hushere. &nbsp; / &nbsp; Offline verifier</b><h1>Verify an export</h1>
-<p>Check WAV mute intervals and the SHA-256 fingerprint of WAV and MP4 files. MP4 audio checks require the Hushere app.</p></header><form id="verifyForm">
+</style><main><header><b>coho. &nbsp; / &nbsp; Offline verifier</b><h1>Verify an export</h1>
+<p>Check WAV mute intervals and the SHA-256 fingerprint of WAV and MP4 files. MP4 audio checks require the Coho app.</p></header><form id="verifyForm">
   <p>Choose the exported media and its JSON receipt. Both files stay in this browser.</p>
   <label>Exported WAV or MP4<input id="verifyMedia" type="file" accept=".mp4,.wav,audio/wav,video/mp4" required></label>
-  <label>Hushere receipt<input id="verifyReceipt" type="file" accept=".json,application/json" required></label>
+  <label>Coho receipt<input id="verifyReceipt" type="file" accept=".json,application/json" required></label>
   <div class="verify-actions">
     <button class="button primary" type="submit" id="verifyButton" disabled>Check files</button>
     <button class="button standard" type="reset">Clear files</button>
@@ -48,9 +48,9 @@ h1{margin:5px 0;font-size:29px;letter-spacing:-1px}header b{color:#5635c3}header
   const demand = (ok,message) => { if (!ok) throw new Error(message); };
   const number = (value,lo,hi) => Number.isFinite(value) && value >= lo && value <= hi;
   function parseReceipt(data) {
-    // Receipts exported before the rename carry the earlier schema name and still verify.
-    demand(["hushere.redaction-receipt","hushcut.redaction-receipt"].includes(data?.schema) && data.version === 1,
-      "Choose a version 1 Hushere receipt from an exported file.");
+    // Receipts exported before the rename carry an earlier schema name and still verify.
+    demand(["coho.redaction-receipt","hushere.redaction-receipt","hushcut.redaction-receipt"].includes(data?.schema) && data.version === 1,
+      "Choose a version 1 Coho receipt from an exported file.");
     const info = data.export, spec = data.audio, checks = data.verification?.audio;
     demand(["wav","mp4"].includes(info?.format) && Number.isSafeInteger(info.byteLength) && info.byteLength >= 44 &&
       /^[a-f0-9]{64}$/.test(info.sha256), "The receipt has an invalid file description or hash.");
@@ -141,7 +141,7 @@ h1{margin:5px 0;font-size:29px;letter-spacing:-1px}header b{color:#5635c3}header
       if(request!==version)return;
       const limited=offline && info.format==="mp4";
       status.dataset.state=limited?"limited":"ok";
-      status.textContent=limited?"File matches. Open Hushere to check the MP4 audio.":"File and mute intervals match";
+      status.textContent=limited?"File matches. Open Coho to check the MP4 audio.":"File and mute intervals match";
       const seconds=spans.reduce((sum,[a,b])=>sum+(b-a)/spec.sampleRateHz,0);
       row("Recording",info.format.toUpperCase()+" · "+spec.durationSeconds.toFixed(2)+" s");
       row("Audio check",limited?"Fingerprint only":info.format==="wav"?"Zero PCM samples in each mute":"One AAC track · peak below 0.0005 in each mute");

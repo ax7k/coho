@@ -18,10 +18,10 @@ from vision import Vision, read_input
 from matching import PairCache, ReviewModel
 
 BASE = 18748
-APPS = {"Hushere": -8}
-# The app's earlier name. Old launchers pass it and an older copy that is still running reports it.
-FORMER = {"Hushcut": "Hushere"}
-ENGINES = {"Hushere": Nano(), "Crosscheck": Aya()}
+APPS = {"Coho": -8}
+# The app's earlier names. Old launchers pass them and an older copy that is still running reports them.
+FORMER = {"Hushcut": "Coho", "Hushere": "Coho"}
+ENGINES = {"Coho": Nano(), "Crosscheck": Aya()}
 VISION = Vision()
 GPU = threading.Lock()
 PAIRS = PairCache()
@@ -182,8 +182,9 @@ def make_handler(app, version, port, catalog, agent_db=None):
                 return self.data({"error":"Use this app’s local address."},403)
             path = urlsplit(self.path).path
             if not app and path=="/guide.pdf":
-                # A guide that still has the earlier file name is served too.
-                guide=next(iter(sorted(ROOT.glob("Hushere-and-Crosscheck-v[1-9].pdf"),reverse=True) or
+                # A guide that still has an earlier file name is served too.
+                guide=next(iter(sorted(ROOT.glob("Coho-and-Crosscheck-v[1-9].pdf"),reverse=True) or
+                                sorted(ROOT.glob("Hushere-and-Crosscheck-v[1-9].pdf"),reverse=True) or
                                 sorted(ROOT.glob("Hushcut-and-Crosscheck-v[1-9].pdf"),reverse=True)),None)
                 if guide and guide.is_file() and guide.resolve().parent==ROOT.resolve():
                     return self.send_data(guide.read_bytes(),"application/pdf")
@@ -215,7 +216,7 @@ def make_handler(app, version, port, catalog, agent_db=None):
             try:
                 route = urlsplit(self.path)
                 n = self.headers.get("Content-Length","")
-                limit = 5_800_000 if app=="Hushere" else 120_000
+                limit = 5_800_000 if app=="Coho" else 120_000
                 if extra:
                     limit = extra.limits.get(route.path,limit)
                 scan = app=="Crosscheck" and version>="v3" and route.path=="/api/import/scan"
@@ -230,7 +231,7 @@ def make_handler(app, version, port, catalog, agent_db=None):
                 if len(payload)!=int(n):
                     return self.data({"error":"Incomplete data."},400)
                 t = time.perf_counter()
-                if route.path=="/api/transcribe" and app=="Hushere":
+                if route.path=="/api/transcribe" and app=="Coho":
                     with GPU:
                         prepare_small_models()
                         result = engine.transcribe(payload,parse_qs(route.query).get("language",[None])[0])
@@ -263,8 +264,8 @@ def make_handler(app, version, port, catalog, agent_db=None):
                         image,kind = read_input(payload)
                         if VISION.model is None:
                             ENGINES["Crosscheck"].close()
-                            ENGINES["Hushere"].model = None
-                            ENGINES["Hushere"].device = "Local"
+                            ENGINES["Coho"].model = None
+                            ENGINES["Coho"].device = "Local"
                             free_gpu()
                         result = VISION.scan(image,kind)
                         if headers is not None:
@@ -308,12 +309,14 @@ def main():
     try:
         with LOCAL.open(url(BASE)+"/api/status", timeout=.6) as r:
             current=json.load(r)
-        if current.get("app") in ("Hushere",*FORMER) and current.get("version")=="v8":
+        if current.get("app") in ("Coho",*FORMER) and current.get("version")=="v8":
             launch()
             return
     except (OSError,ValueError):
         pass
     servers=[]
+    # A page asks for all of its files at once. The usual queue of 5 refused some of them, and the page never started.
+    ThreadingHTTPServer.request_queue_size=64
     try:
         for c in catalog:
             port=c["port"]
@@ -321,7 +324,7 @@ def main():
             server=ThreadingHTTPServer(("127.0.0.1",port),handler)
             servers.append(server)
             threading.Thread(target=server.serve_forever,daemon=True).start()
-        print("Hushere running. Keep this window open. Ctrl+C stops all apps.",flush=True)
+        print("Coho running. Keep this window open. Ctrl+C stops all apps.",flush=True)
         launch()
         if args.warm:
             for app in APPS:

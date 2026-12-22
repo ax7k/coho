@@ -1,7 +1,10 @@
 // Turns what was said into an email, a message, notes or clean sentences, with a small model in this tab.
 // A small model can drop a name or change a number, so nothing it writes is used until it passes faithful().
+import {stored} from './stored.js?v=2';
 export const STYLES={spoken:'As spoken',polished:'Polished',email:'Email',message:'Message',notes:'Notes'};
 const MODEL='onnx-community/Qwen3-0.6B-ONNX-OPT',REVISION='4799e655597b49210adb5c1ebe5b9d3bd04005a0';
+// Whether a style needs the model at all.
+export const writes=style=>style in TASKS;
 export const megabytes=gpu=>gpu?355:403;
 const REST=45000;
 
@@ -69,6 +72,17 @@ export function parts(text,style){
  return out.map(part=>part.trim()).filter(Boolean);
 }
 
+// A small model likes to finish its notes with a line of its own. A line stays only when most of its words were said.
+export function grounded(source,written){
+ const heard=new Set(stems(source));
+ return written.split('\n').filter(line=>{
+  const words=stems(line);
+  return words.length<3||words.filter(stem=>heard.has(stem)).length/words.length>=.6;
+ }).join('\n').trim();
+}
+// A part of the notes that failed its checks: what was said, one sentence to a line.
+const listed=part=>(part.match(/[^.!?؟]+[.!?؟]*["'”’)]*\s*/g)||[part]).map(sentence=>sentence.trim()).filter(Boolean).map(sentence=>'- '+sentence).join('\n');
+
 let worker,job,rest,ids=0;
 function close(){
  clearTimeout(rest);
@@ -111,16 +125,11 @@ export async function fetchModel({gpu,loading}={}){
  finally{relax()}
 }
 // Whether the model is already in this browser.
-export async function held(gpu){
- try{
-  if(!await caches.has('transformers-cache'))return false;
-  const keys=await (await caches.open('transformers-cache')).keys();
-  return keys.some(({url})=>url.includes(MODEL)&&url.includes(gpu?'_q4f16.onnx':'_q4.onnx'));
- }catch{return false}
-}
-// Gives {text, kept}. When a rewrite fails its checks, "text" is what was said and "kept" says why.
+export const held=async gpu=>(await stored(MODEL+'/resolve/'+REVISION,[gpu?'model_q4f16':'model_q4'])).length>0;
+// Gives {text, kept, rough, of}. When a rewrite fails its checks, "text" is what was said and "kept" says why.
+// Long speech is written in "of" parts, and "rough" of them stayed as they were said.
 export async function rewrite(source,style,{gpu,loading,writing}={}){
- if(style==='spoken')return {text:source,kept:''};
+ if(!writes(style))return {text:source,kept:''};
  // Only tested in English so far.
  if(/\p{Script=Arabic}/u.test(source))return {text:source,kept:'only works in English for now'};
  if(count(source,/\S+/g)>LONGEST[style])return {text:source,kept:'is longer than '+LONGEST[style]+' words'};
@@ -128,16 +137,18 @@ export async function rewrite(source,style,{gpu,loading,writing}={}){
  try{
   const finished=[];
   let trouble='',good=0;
-  for(const part of parts(source,style)){
+  const all=parts(source,style);
+  for(const [n,part] of all.entries()){
    const chat=[{role:'system',content:RULES+TASKS[style]+LIMITS},...examples(style,placeholders(part).length>0),{role:'user',content:part}];
    const longest=Math.round(count(part,/\S+/g)*2.4)+70,joint=style==='notes'?'\n':' ';
-   const written=clean(await ask({chat,longest,gpu},{loading,writing:text=>writing?.([...finished,text].join(joint))}));
+   let written=clean(await ask({chat,longest,gpu},{loading,writing:text=>writing?.([...finished,text].join(joint),n+1,all.length)}));
+   if(style==='notes')written=grounded(part,written);
    const wrong=faithful(part,written,style);
-   // Sentences can stay as they were said while the rest is polished. An email or a list has to work as a whole.
-   if(wrong&&style!=='polished')return {text:source,kept:wrong};
+   // One part can stay as it was said while the rest is rewritten. An email or a short list has to work as a whole.
+   if(wrong&&all.length===1)return {text:source,kept:wrong};
    if(wrong)trouble=wrong;else good++;
-   finished.push(wrong?part:written);
+   finished.push(!wrong?written:style==='notes'?listed(part):part);
   }
-  return good?{text:finished.join(style==='notes'?'\n':' '),kept:''}:{text:source,kept:trouble};
+  return good?{text:finished.join(style==='notes'?'\n':' '),kept:'',rough:all.length-good,of:all.length}:{text:source,kept:trouble};
  }finally{relax()}
 }

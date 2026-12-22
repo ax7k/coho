@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: data:; connect-src blob:; base-uri 'none'; form-action 'none'">
-<title>Hushere · Interactive demo</title>
+<title>Coho · Interactive demo</title>
 <style>
 :root{--ink:#1d2430;--sub:#52606b;--edge:#dedfe0;--purple:#5735c4;--deep:#153f36;--green:#16604f}
 *{box-sizing:border-box}html{color-scheme:light}
 body{background:#f7f7f4;margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
 body[data-app=crosscheck]{--active:var(--green);--wash:#edf5f0;--ink:#153229}
-body[data-app=hushere]{--active:var(--purple);--wash:#f2efff;--ink:#221e34}
+body[data-app=coho]{--active:var(--purple);--wash:#f2efff;--ink:#221e34}
 [hidden]{display:none!important}main{max-width:1056px;padding:22px 32px;margin:auto}
 header,nav,.controls,.subheader,.label,.rollup,.end,.pair,.verdict,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
 header{padding-bottom:17px;border-bottom:1px solid var(--edge)}
@@ -78,11 +78,11 @@ footer{flex-wrap:wrap;gap:5px}.rollup{padding:12px 14px;gap:5px}.rollup strong{f
 }
 </style>
 </head>
-<body data-app="hushere">
+<body data-app="coho">
 <main>
-<header><strong>Hushere &nbsp; / &nbsp; Interactive demo</strong><a style="color:inherit" href="https://github.com/ax7k/hushere">View source on GitHub ↗</a></header>
-<section id="hushere" aria-labelledby="h-title">
-<div class="subheader"><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5936c8"/><path d="M7 14v4m5-9v14m5-17v20m5-16v12m4-7v2" fill="none" stroke="white" stroke-linecap="round" stroke-width="2"/></svg>hushere.</div><span>Cohere Transcribe 2 Nano &nbsp; / &nbsp; 450M</span></div>
+<header><strong>Coho &nbsp; / &nbsp; Interactive demo</strong><a style="color:inherit" href="https://github.com/ax7k/coho">View source on GitHub ↗</a></header>
+<section id="coho" aria-labelledby="h-title">
+<div class="subheader"><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5936c8"/><path d="M7 14v4m5-9v14m5-17v20m5-16v12m4-7v2" fill="none" stroke="white" stroke-linecap="round" stroke-width="2"/></svg>coho.</div><span>Cohere Transcribe 2 Nano &nbsp; / &nbsp; 450M</span></div>
 <h1 id="h-title">What should the courier hear?</h1>
 <p>Click a highlighted detail to mute it, then play the voicemail. The delivery request should stay audible.</p>
 <div class="box">
@@ -93,7 +93,7 @@ footer{flex-wrap:wrap;gap:5px}.rollup{padding:12px 14px;gap:5px}.rollup strong{f
 <div id="copy"></div>
 <div class="end"><span id="outcome" aria-live="polite"></span></div>
 </div>
-<p class="note"><b>How it works</b> &nbsp; Nano provides word timings. Hushere maps selected words to audio samples. The full app also checks exported WAV and MP4 audio, generates receipts and creates offline listening pages.</p>
+<p class="note"><b>How it works</b> &nbsp; Nano provides word timings. Coho maps selected words to audio samples. The full app also checks exported WAV and MP4 audio, generates receipts and creates offline listening pages.</p>
 </section>
 
 <footer><span>This offline tour uses synthetic examples and model outputs computed in advance. Playback, muting and calculations run in this browser.</span><span>Noncommercial portfolio demo</span></footer>

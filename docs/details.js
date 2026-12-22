@@ -128,7 +128,7 @@ github gitlab openai anthropic cohere chatgpt claude gemini copilot siri alexa e
 onedrive onenote slack zoom skype telegram signal discord notion jira confluence trello asana salesforce sap oracle python java
 javascript typescript linux windows macos android ios iphone ipad mac macbook chrome edge firefox safari bing netflix spotify
 uber paypal visa mastercard bluetooth wifi wi-fi internet web gmail hotmail yahoo icloud dropbox adobe photoshop acrobat figma
-canva nano transcribe hushere hushcut webgpu webassembly wasm onnx huggingface nvidia intel amd samsung huawei sony dell lenovo
+canva nano transcribe coho webgpu webassembly wasm onnx huggingface nvidia intel amd samsung huawei sony dell lenovo
 tesla kokoro whisper hugging face transformers runtime drive docs sheets slides maps meet calendar cloud store pay wallet
 photos studio pro plus premium enterprise`.split(/\s+/));
 const CALENDAR = new Set(`monday tuesday wednesday thursday friday saturday sunday january february march april may june july

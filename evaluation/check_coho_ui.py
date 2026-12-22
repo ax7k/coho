@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 import hashlib,wave,json,sys,time,re
 ROOT=Path(__file__).resolve().parents[1]
-FIX=ROOT/'Hushere/v8/web/sample.wav'
+FIX=ROOT/'Coho/v8/web/sample.wav'
 
 def long_example(dest,length,offsets):
     with wave.open(str(FIX)) as f:
@@ -113,7 +113,7 @@ if __name__=='__main__':
                 if result:(output/"long-result.json").write_text(json.dumps(result,indent=2),"utf8")
             except Exception:
                 print(errors,p.locator("body").inner_text()[:800],flush=True)
-                p.screenshot(path=output/"hush-error.png")
+                p.screenshot(path=output/"coho-error.png")
                 raise
             finally:p.close()
         b.close()

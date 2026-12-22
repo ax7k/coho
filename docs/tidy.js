@@ -1,6 +1,6 @@
 // Finds what people say while they are still thinking: "um", a word said twice, "you know". It can be cut from the
 // text and the audio without changing what was said, so anything that might carry meaning is left in.
-import {commonWord,findDetailSuggestions,findPrivateMatches} from './details.js?v=3';
+import {commonWord,findDetailSuggestions,findPrivateMatches} from './details.js?v=4';
 
 const core=word=>word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
 const list=text=>new Set(text.split(/\s+/));

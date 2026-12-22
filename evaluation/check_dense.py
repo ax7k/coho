@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys,json,time
 
-from check_hush_ui import sync_playwright,long_example,check_audio
+from check_coho_ui import sync_playwright,long_example,check_audio
 out=Path(sys.argv[1]);out.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as w:
     b=w.chromium.launch(channel="msedge",headless=True)

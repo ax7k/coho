@@ -2,7 +2,7 @@
 // Run from the repository root: node evaluation/check_extras.mjs
 import { readHidden, readSpellings, spell } from "../docs/dictionary.js";
 import { createMemory } from "../docs/names.js";
-import { clean, faithful, parts, rewrite } from "../docs/rewrite.js";
+import { clean, faithful, grounded, parts, rewrite } from "../docs/rewrite.js";
 import { subtitles } from "../docs/subtitles.js";
 import { readSpeech } from "../docs/tidy.js";
 
@@ -16,10 +16,10 @@ const timed = (sentence) => sentence.split(" ").map((word, index) => ({ word, st
 
 // Dictionary: [entries, what Nano wrote, what it should become]. No third item means it must not change.
 for (const [entries, said, expected = said] of [
-  ["Hushere", "I built hush here last week.", "I built Hushere last week."],
-  ["Hushere", "Try Hushere, or hushere.", "Try Hushere, or Hushere."],
-  ["Hushere", "Hush, here he comes."],
-  ["Hushere = hasher, who's here", "Open hasher and who's here now.", "Open Hushere and Hushere now."],
+  ["Skyforge", "I built sky forge last week.", "I built Skyforge last week."],
+  ["Skyforge", "Try Skyforge, or skyforge.", "Try Skyforge, or Skyforge."],
+  ["Skyforge", "Sky, forge ahead."],
+  ["Skyforge = skyforj, skies forge", "Open skyforj and skies forge now.", "Open Skyforge and Skyforge now."],
   ["Zorvane", "Ask Sorvain about it.", "Ask Zorvane about it."],
   ["Zorvane", "That is Zorvayne's desk.", "That is Zorvane's desk."],
   ["Priya Nair", "Email Preea Nair, please.", "Email Priya Nair, please."],
@@ -33,8 +33,8 @@ for (const [entries, said, expected = said] of [
   ["MBZUH = m b z u h", "I work at M B Z U H now.", "I work at MBZUH now."],
 ]) check("spelling: " + said, spell(timed(said), readSpellings(entries)).map(({ word }) => word).join(" "), expected);
 {
-  const [, , joined, next] = spell(timed("I built hush here now"), readSpellings("Hushere"));
-  check("a joined name keeps its place in the audio", [joined.word, joined.start, joined.end, next.word, next.start], ["Hushere", .8, timed("a b c d")[3].end, "now", 1.6]);
+  const [, , joined, next] = spell(timed("I built sky forge now"), readSpellings("Skyforge"));
+  check("a joined name keeps its place in the audio", [joined.word, joined.start, joined.end, next.word, next.start], ["Skyforge", .8, timed("a b c d")[3].end, "now", 1.6]);
   check("entries that say nothing are left out", readSpellings("\n = \n...\n").length, 0);
 }
 
@@ -99,6 +99,8 @@ for (const [style, said, wrote, reason] of [
 check("rewrite: thinking and a made-up signature are removed", clean("<think>\n\n</think>\n\nSubject: Form\n\nHello,  \n\nIt is approved.\n\n[Your Name]"), "Hello,\n\nIt is approved.");
 check("rewrite: long speech is split between sentences", parts(("One two three four five six seven eight nine ten. ").repeat(25), "polished").map((part) => part.split(" ").length), [110, 110, 30]);
 check("rewrite: Arabic is left as spoken", await rewrite("أرسل الملف غدا", "email"), { text: "أرسل الملف غدا", kept: "only works in English for now" });
+check("rewrite: a line nobody said is dropped from the notes", grounded("tell him we can't send the student records file to the outside vendor until the data sharing form is approved", "- Can't send the student records file until the form is approved\n- We need to ensure the data is shared securely."), "- Can't send the student records file until the form is approved");
+check("rewrite: short lines and rephrased ones stay", grounded("so we booked the room for 10 and we have to call the bank", "- Room booked for 10\n- Call the bank\n- Done"), "- Room booked for 10\n- Call the bank\n- Done");
 check("rewrite: an email stays in one piece", parts("One. ".repeat(200), "email").length, 1);
 
 console.log(`${total - failed} of ${total} checks passed.`);

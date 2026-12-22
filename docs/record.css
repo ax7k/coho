@@ -1,4 +1,4 @@
-/* Hushere page.
+/* Coho page.
    Type is Google Sans. Every control shares one spring curve, so a press squashes and settles the same way everywhere. */
 :root{
  --ink:#211b34;--soft:#575069;--line:#e4e0ee;--page:#f6f5fa;
@@ -236,21 +236,30 @@ textarea::placeholder{color:#7a7390}
 #mic.on svg{display:none}
 .ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ways button{flex:1;padding-inline:12px;white-space:nowrap}
-.ways button,#dictionary summary{background-color:#ffffff1f;color:white;border-color:#ffffff59}
-@media(hover:hover){.ways button:hover:enabled,#dictionary summary:hover{background-color:#ffffff33}}
+.ways button,#dictionary summary,#saved summary,#saved button{background-color:#ffffff1f;color:white;border-color:#ffffff59}
+@media(hover:hover){.ways button:hover:enabled,#dictionary summary:hover,#saved summary:hover,#saved button:hover:enabled{background-color:#ffffff33}}
+.ways [aria-pressed=true],.ways [aria-pressed=true]:hover:enabled{background-color:#7ff9cf;color:#12352c;border-color:transparent}
+/* Only the words of this one were kept. */
+.wordsOnly .player,.wordsOnly .tools label{display:none}
 #studio.drop{outline:3px dashed #cabaff;outline-offset:-10px}
 /* Your words: two lists under one pill. */
-#dictionary{margin-top:16px}
-#dictionary summary{display:inline-flex;align-items:center;gap:9px;list-style:none}
-#dictionary summary::-webkit-details-marker{display:none}
-#dictionary summary:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;rotate:-45deg;transition:rotate .4s var(--glide)}
-#dictionary[open] summary:before{rotate:45deg}
-#dictionary summary small{color:#ded5ff;font-size:13px;font-weight:400}
+#dictionary,#saved{margin-top:16px}
+#dictionary summary,#saved summary{display:inline-flex;align-items:center;gap:9px;list-style:none}
+#dictionary summary::-webkit-details-marker,#saved summary::-webkit-details-marker{display:none}
+#dictionary summary:before,#saved summary:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;rotate:-45deg;transition:rotate .4s var(--glide)}
+#dictionary[open] summary:before,#saved[open] summary:before{rotate:45deg}
+#dictionary summary small,#saved summary small{color:#ded5ff;font-size:13px;font-weight:400}
 .lists{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 .lists label{color:#ede8ff;font-weight:600}
 .lists textarea{margin-top:7px;background:#1b113fb3;color:white;border-color:#ffffff40}
 .lists textarea::placeholder{color:#b3a6d9}
-#studio #dictionary p{font-size:13px}
+#studio #dictionary p,#studio #saved p{font-size:13px}
+#savedList{list-style:none;margin:14px 0 0;padding:0;max-height:300px;overflow:auto;scrollbar-width:thin;scrollbar-color:#7d66c4 transparent}
+#savedList li{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #ffffff1f}
+#savedList div{flex:1;min-width:0}
+#savedList b,#savedList small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#savedList small{color:#ded5ff;font-size:13px}
+#saved .check{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:#ede8ff}
 /* A download arrow while a press means downloading the model, the microphone once it means recording. */
 #mic .fetch,#mic.get .voice{display:none}
 #mic.get .fetch{display:inline}

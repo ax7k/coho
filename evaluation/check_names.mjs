@@ -108,7 +108,7 @@ const cases = [
   ["We board at Gate 12 from Terminal B after Black Friday and Labor Day.", []],
   ["Our Product Manager and the Head of People and Culture met the Vice President of Sales.", []],
   ["I studied Computer Science and got a Bachelor of Science in Economics.", []],
-  ["Hi, I'm testing Hushere with Cohere Transcribe 2 Nano on WebGPU in Edge.", []],
+  ["Hi, I'm testing Coho with Cohere Transcribe 2 Nano on WebGPU in Edge.", []],
   ["In Q3 we grew 20% and the H1B and COVID-19 rules changed for the 401K.", []],
   ["The RTX 4060 laptop has 16GB of RAM and a 1000MB drive.", []],
   ["Bill 23 passed and Route 66 is closed.", []],
@@ -204,7 +204,7 @@ const cases = [
   ["My email is omar underscore h at gmail dot com.", [["omar underscore h at gmail dot com", "Email address"]]],
   ["Write to zorvane dot maltek at example dot com.", [["zorvane dot maltek at example dot com", "Email address"]]],
   ["Look at example dot com for details.", [["example dot com", "Web address"]]],
-  ["You can find the repo at github dot com slash zorvane slash hushere.", [["github dot com slash zorvane slash hushere", "Web address"]]],
+  ["You can find the repo at github dot com slash zorvane slash coho.", [["github dot com slash zorvane slash coho", "Web address"]]],
   ["Hi, I'm Nick from Cohere, and my email is nick at cohere dot com.", [["Nick", "Name"], ["nick at cohere dot com", "Email address"]]],
 
   // Evasion and messiness: lower case after a cue, spelling out, repeats and swear words beside names.

@@ -2,7 +2,7 @@
 import base64,hashlib,sys,re,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-from check_hush_ui import download
+from check_coho_ui import download
 
 def run(out):
     out.mkdir(exist_ok=True,parents=True)
